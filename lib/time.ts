@@ -83,8 +83,6 @@ export function fmtDur(minutes: number): string {
   return m % 60 ? `${h.toLocaleString("en")}h ${m % 60}m` : `${h.toLocaleString("en")}h`;
 }
 
-export const toDateInput = (t: number) => new Date(t).toISOString().slice(0, 10);
-
 /**
  * Turns "this day, from 23:30 to 07:00" into real start and end times.
  * Sleep is logged by the morning you woke up, so bedtime may fall on the day

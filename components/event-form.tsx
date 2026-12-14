@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { NAP, SLEEP, categoryOf, colorVar } from "@/lib/categories";
-import { DAY, MIN, dayStart, fmtClock, fmtDay, fmtDur, fmtTime, minutesOf, resolveAuto, resolveRange, toDateInput } from "@/lib/time";
+import { DAY, MIN, dayStart, fmtClock, fmtDate, fmtDay, fmtDur, fmtTime, minutesOf, resolveAuto, resolveRange } from "@/lib/time";
 import type { TimeEvent } from "@/lib/types";
+import { Calendar } from "./calendar";
 import { api, useActions, useEvents, useNow, useProfile, useToast } from "./data";
 import { TimeWheel } from "./time-wheel";
 import { Button, CategoryIcon, Dot, Icon, Modal } from "./ui";
@@ -124,9 +125,10 @@ export function EventForm({
   const [pickedEnd, setEnd] = useState<number | null>(event ? minutesOf(event.end) : (draft.end ?? null));
   const start = pickedStart ?? minutesOf(now - 60 * MIN);
   const end = pickedEnd ?? minutesOf(now);
-  const [open, setOpen] = useState<"start" | "end" | null>(null);
+  const [open, setOpen] = useState<"date" | "start" | "end" | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const shownDay = day ?? dayStart(now);
   const sleep = categoryId === SLEEP;
   const fallback = sleep ? "Sleep" : categoryId === NAP ? "Nap" : "";
   const range = day === null ? resolveAuto(now, start, end, sleep) : resolveRange(day, start, end, sleep);
@@ -228,19 +230,32 @@ export function EventForm({
             className="h-14 w-full bg-transparent px-4 text-[19px] font-medium outline-none placeholder:font-normal placeholder:text-muted"
           />
         )}
-        <label className={`flex min-h-13 items-center justify-between pr-3 pl-4 ${only ? "" : "border-t border-line"}`}>
-          <span className="text-[17px]">{sleep ? "Woke up on" : "Date"}</span>
-          <input
-            type="date"
-            required
-            value={toDateInput(day ?? dayStart(now))}
-            onChange={(e) => {
-              const t = Date.parse(e.target.value);
-              if (!Number.isNaN(t)) setDay(t === dayStart(now) ? null : t);
-            }}
-            className="min-h-11 rounded-xl bg-fill px-3 text-[17px] outline-offset-2"
-          />
-        </label>
+        <div className={only ? "" : "border-t border-line"}>
+          <div className="flex min-h-13 items-center justify-between pr-3 pl-4">
+            <span className="text-[17px]">{sleep ? "Woke up on" : "Date"}</span>
+            <button
+              type="button"
+              aria-label={`${sleep ? "Woke up on" : "Date"}, ${fmtDate(shownDay)}`}
+              aria-expanded={open === "date"}
+              onClick={() => setOpen(open === "date" ? null : "date")}
+              className={`min-h-11 rounded-xl bg-fill px-4 text-[17px] font-medium ${open === "date" ? "text-accent" : ""}`}
+            >
+              {shownDay === dayStart(now) ? "Today, " : ""}{fmtDate(shownDay)}
+            </button>
+          </div>
+          {open === "date" && (
+            <div className="px-3 pb-3">
+              <Calendar
+                value={shownDay}
+                now={now}
+                onChange={(d) => {
+                  setDay(d === dayStart(now) ? null : d);
+                  setOpen(null);
+                }}
+              />
+            </div>
+          )}
+        </div>
         {timeRow("start", sleep ? "Fell asleep" : "Starts", start, setStart)}
         {timeRow("end", sleep ? "Woke up" : "Ends", end, setEnd)}
         <p className="flex flex-wrap justify-between gap-x-3 border-t border-line px-4 py-3 text-[15px] text-muted">

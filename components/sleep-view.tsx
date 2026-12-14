@@ -118,50 +118,58 @@ function NightChart({ list, days, target }: { list: NightDay[]; days: number[]; 
   );
 }
 
-/** Night sleep and naps stacked, so each column is everything you slept that day. */
-function CombinedChart({ list, days }: { list: RestDay[]; days: number[] }) {
+type View = "all" | typeof SLEEP | typeof NAP;
+
+/** Minutes slept per day: night and naps stacked, or the naps alone. */
+function HoursChart({ list, days, napsOnly = false }: { list: RestDay[]; days: number[]; napsOnly?: boolean }) {
   const [picked, setPicked] = useState<number | null>(null);
   const byDay = new Map(list.map((n) => [n.day, n]));
-  const total = (n: RestDay) => (n.night?.asleep ?? 0) + n.naps;
+  const nightOf = (n: RestDay) => (napsOnly ? 0 : (n.night?.asleep ?? 0));
+  const total = (n: RestDay) => nightOf(n) + n.naps;
   const shown = byDay.get(picked ?? -1) ?? list.at(-1)!;
-  const top = Math.max(1, Math.ceil(Math.max(...list.map(total)) / 240)) * 4;
-  const lines = Array.from({ length: 5 }, (_, i) => (top / 4) * i);
+  const peak = Math.max(...list.map(total));
+  const step = [5, 10, 15, 30, 60, 120, 180, 240].find((s) => s * 4 >= peak) ?? 360;
+  const top = step * 4;
+  const lines = [0, 1, 2, 3, 4].map((i) => i * step);
 
   return (
-    <figure className="card p-4 sm:p-5" aria-label="Night sleep and naps per day">
+    <figure className="card p-4 sm:p-5" aria-label={napsOnly ? "Naps per day" : "Night sleep and naps per day"}>
       <figcaption>
-        <span className="block text-[15px] text-muted">{fmtDay(shown.day)}, night + naps</span>
+        <span className="block text-[15px] text-muted">{fmtDay(shown.day)}{napsOnly ? "" : ", night + naps"}</span>
         <span className="font-display text-[28px] leading-tight font-semibold tracking-tight">{fmtDur(total(shown))}</span>
       </figcaption>
-      <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
-        <li className="flex items-center gap-2"><Dot color="violet" />Night <span className="text-muted">{shown.night ? fmtDur(shown.night.asleep) : "–"}</span></li>
-        <li className="flex items-center gap-2"><Dot color="lilac" />Naps <span className="text-muted">{shown.naps ? fmtDur(shown.naps) : "–"}</span></li>
-      </ul>
-      <div className="mt-6 flex h-44 gap-2">
-        <div className="relative w-10 text-right text-[12px] text-muted tabular-nums" aria-hidden>
-          {lines.map((h) => (
-            <span key={h} className="absolute right-0 translate-y-1/2" style={{ bottom: `${(h / top) * 100}%` }}>{h}h</span>
+      {!napsOnly && (
+        <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
+          <li className="flex items-center gap-2"><Dot color="violet" />Night <span className="text-muted">{shown.night ? fmtDur(shown.night.asleep) : "–"}</span></li>
+          <li className="flex items-center gap-2"><Dot color="lilac" />Naps <span className="text-muted">{shown.naps ? fmtDur(shown.naps) : "–"}</span></li>
+        </ul>
+      )}
+      <div className="mt-6 flex h-52 gap-2">
+        <div className="relative w-10 text-right text-[12px] whitespace-nowrap text-muted tabular-nums" aria-hidden>
+          {lines.map((m) => (
+            <span key={m} className="absolute right-0 translate-y-1/2" style={{ bottom: `${(m / top) * 100}%` }}>{m ? fmtDur(m) : "0"}</span>
           ))}
         </div>
         <div className="relative flex flex-1">
-          {lines.map((h) => (
-            <div key={h} className="absolute inset-x-0 border-t border-line" style={{ bottom: `${(h / top) * 100}%` }} />
+          {lines.map((m) => (
+            <div key={m} className="absolute inset-x-0 border-t border-line" style={{ bottom: `${(m / top) * 100}%` }} />
           ))}
           {days.map((d) => {
             const n = byDay.get(d);
-            const bar = (minutes: number) => `calc(${(minutes / 60 / top) * 100}% - 1px)`;
+            const night = n ? nightOf(n) : 0;
+            const bar = (minutes: number) => `calc(${(minutes / top) * 100}% - 1px)`;
             return (
               <button
                 key={d}
                 type="button"
                 disabled={!n}
                 aria-pressed={n === shown}
-                aria-label={n ? `${fmtDay(d)}: ${fmtDur(total(n))}, of which naps ${fmtDur(n.naps)}` : `${fmtDay(d)}: not logged`}
+                aria-label={n ? `${fmtDay(d)}: ${fmtDur(total(n))}${napsOnly ? "" : `, of which naps ${fmtDur(n.naps)}`}` : `${fmtDay(d)}: not logged`}
                 onClick={() => setPicked(d)}
                 onPointerEnter={(e) => e.pointerType === "mouse" && n && setPicked(d)}
                 className={`relative flex flex-1 flex-col-reverse items-center gap-0.5 rounded-t-xl disabled:opacity-100 ${n === shown ? "bg-fill" : ""}`}
               >
-                {n?.night && <span className={`w-3/5 max-w-5 shrink-0 ${n.naps ? "" : "rounded-t-[4px]"}`} style={{ height: bar(n.night.asleep), background: "var(--c-violet)" }} />}
+                {night > 0 && <span className={`w-3/5 max-w-5 shrink-0 ${n!.naps ? "" : "rounded-t-[4px]"}`} style={{ height: bar(night), background: "var(--c-violet)" }} />}
                 {!!n?.naps && <span className="w-3/5 max-w-5 shrink-0 rounded-t-[4px]" style={{ height: bar(n.naps), background: "var(--c-lilac)" }} />}
               </button>
             );
@@ -173,43 +181,76 @@ function CombinedChart({ list, days }: { list: RestDay[]; days: number[] }) {
   );
 }
 
-function Report({ list, days, target }: { list: RestDay[]; days: number[]; target: number }) {
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const sumOf = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+
+function AllStats({ list, days }: { list: RestDay[]; days: number[] }) {
+  const nights = list.filter((d) => d.night);
+  const night = sumOf(nights.map((d) => d.night!.asleep));
+  const naps = sumOf(list.map((d) => d.naps));
+  const share = (m: number) => `${Math.round((m / (night + naps)) * 100)}% of all sleep`;
+  return (
+    <>
+      <HoursChart list={list} days={days} />
+      <div className="grid grid-cols-2 gap-3">
+        <Stat label="Total sleep" value={fmtDur(night + naps)} note={`over ${plural(list.length, "day")}`} />
+        {/* A day with only a nap would pull the average down, as its night is simply missing. */}
+        <Stat label="Average per day" value={nights.length ? fmtDur(sumOf(nights.map((d) => d.night!.asleep + d.naps)) / nights.length) : "–"} note="Days with a logged night" />
+        <Stat label="Night" value={fmtDur(night)} note={share(night)} />
+        <Stat label="Naps" value={fmtDur(naps)} note={share(naps)} />
+      </div>
+    </>
+  );
+}
+
+function NightStats({ list, days, target }: { list: RestDay[]; days: number[]; target: number }) {
+  const nights = list.filter((d): d is NightDay => d.night !== null);
+  const sum = sleepSummary(nights.map((d) => d.night), target);
+  if (!sum) return <Empty>No nights logged in this period.</Empty>;
+  return (
+    <>
+      <NightChart list={nights} days={days} target={target} />
+      <div className="grid grid-cols-2 gap-3">
+        <Stat label="Average night" value={fmtDur(sum.asleep)} note={`${percentOf(sum.asleep, target)}% of ${fmtDur(target)} target`} />
+        <Stat label={sum.debt > 0 ? "Sleep debt" : "Above target"} value={fmtDur(Math.abs(sum.debt))} note={`over ${plural(nights.length, "night")}`} />
+        <Stat label="Average bedtime" value={fmtClock(sum.bedtime)} note={nights.length > 1 ? `Varies by ${fmtDur(sum.spread)}` : undefined} />
+        <Stat label="Average wake-up" value={fmtClock(sum.wake)} note={`Be asleep by ${fmtClock(sum.wake - target)}`} />
+      </div>
+    </>
+  );
+}
+
+function NapStats({ list, days }: { list: RestDay[]; days: number[] }) {
+  const napped = list.filter((d) => d.naps);
+  if (!napped.length) return <Empty>No naps logged in this period.</Empty>;
+  const total = sumOf(napped.map((d) => d.naps));
+  const longest = napped.reduce((a, b) => (b.naps > a.naps ? b : a));
+  return (
+    <>
+      <HoursChart list={napped} days={days} napsOnly />
+      <div className="grid grid-cols-2 gap-3">
+        <Stat label="Total naps" value={fmtDur(total)} />
+        <Stat label="Average nap" value={fmtDur(total / napped.length)} note="Per day with a nap" />
+        <Stat label="Days with a nap" value={`${napped.length} of ${days.length}`} />
+        <Stat label="Most in a day" value={fmtDur(longest.naps)} note={fmtDay(longest.day)} />
+      </div>
+    </>
+  );
+}
+
+function Report({ view, list, days, target }: { view: View; list: RestDay[]; days: number[]; target: number }) {
   const [openDay, setOpenDay] = useState<number | null>(null);
   const [editing, setEditing] = useState<TimeEvent | null>(null);
   // Looked up by day, so the dialog closes by itself when its last entry is deleted.
   const opened = list.find((d) => d.day === openDay);
-  const nights = list.filter((d): d is NightDay => d.night !== null);
-  const sum = sleepSummary(nights.map((d) => d.night), target);
-  const napped = list.filter((d) => d.naps);
-  const naps = list.reduce((n, d) => n + d.naps, 0);
-  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
   return (
     <div className="space-y-7">
-      {sum && (
-        <div className="space-y-3">
-          <NightChart list={nights} days={days} target={target} />
-          <div className="grid grid-cols-2 gap-3">
-            <Stat label="Average night" value={fmtDur(sum.asleep)} note={`${percentOf(sum.asleep, target)}% of ${fmtDur(target)} target`} />
-            <Stat label={sum.debt > 0 ? "Sleep debt" : "Above target"} value={fmtDur(Math.abs(sum.debt))} note={`over ${plural(nights.length, "night")}`} />
-            <Stat label="Average bedtime" value={fmtClock(sum.bedtime)} note={nights.length > 1 ? `Varies by ${fmtDur(sum.spread)}` : undefined} />
-            <Stat label="Average wake-up" value={fmtClock(sum.wake)} note={`Be asleep by ${fmtClock(sum.wake - target)}`} />
-          </div>
-        </div>
-      )}
-      <Section title="Night + naps">
-        <div className="space-y-3">
-          <CombinedChart list={list} days={days} />
-          <div className="grid grid-cols-2 gap-3">
-            <Stat
-              label="Average per day"
-              value={nights.length ? fmtDur(nights.reduce((n, d) => n + d.night.asleep + d.naps, 0) / nights.length) : "–"}
-              note="Days with a logged night"
-            />
-            <Stat label="Naps" value={fmtDur(naps)} note={napped.length ? `on ${plural(napped.length, "day")}, about ${fmtDur(naps / napped.length)} each` : "None logged"} />
-          </div>
-        </div>
-      </Section>
+      <div className="space-y-3">
+        {view === "all" && <AllStats list={list} days={days} />}
+        {view === SLEEP && <NightStats list={list} days={days} target={target} />}
+        {view === NAP && <NapStats list={list} days={days} />}
+      </div>
       <Section title="Day by day">
         <ul className="card divide-y divide-line overflow-hidden">
           {[...list].reverse().map((d) => (
@@ -251,6 +292,7 @@ export function SleepView() {
   const { sleepTarget } = useProfile();
   const t = useTimer();
   const [range, setRange] = useState<"7" | "30">("7");
+  const [view, setView] = useState<View>("all");
   const [kind, setKind] = useState<typeof SLEEP | typeof NAP>(SLEEP);
   const today = dayStart(now);
   const days = Array.from({ length: Number(range) }, (_, i) => today - (Number(range) - 1 - i) * DAY);
@@ -266,14 +308,16 @@ export function SleepView() {
       <PageTitle>Sleep</PageTitle>
       {data && <LastNight night={list.find((d) => d.day === today)?.night ?? null} target={sleepTarget} />}
       <div className="grid grid-cols-1 gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start">
-        <div className="space-y-4">
-          <Segmented label="Range" options={[["7", "7 nights"], ["30", "30 nights"]] as const} value={range} onChange={setRange} />
+        <div className="space-y-3">
+          <h2 className="px-1 text-[22px] font-bold tracking-tight">Statistics</h2>
+          <Segmented label="What to show" options={[["all", "All"], [SLEEP, "Night"], [NAP, "Nap"]] as const} value={view} onChange={setView} />
+          <Segmented label="Range" options={[["7", "7 days"], ["30", "30 days"]] as const} value={range} onChange={setRange} />
           {error && !data ? (
             <LoadError message={error.message} retry={() => mutate()} />
           ) : !data ? (
             <Skeleton className="h-96" />
           ) : list.length ? (
-            <Report key={range} list={list} days={days} target={sleepTarget} />
+            <Report key={range} view={view} list={list} days={days} target={sleepTarget} />
           ) : (
             <Empty>No sleep logged in this period.</Empty>
           )}

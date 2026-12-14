@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { COLORS, categoryOf, isRest } from "@/lib/categories";
 import { buckets, byCategory, byTitle, coveredMinutes, minutesIn, within } from "@/lib/stats";
-import { MIN, fmtDay, fmtDayMonth, fmtDur, fmtTime, periodLabel, periodOf, shiftPeriod, toDateInput, type PeriodKind } from "@/lib/time";
+import { MIN, fmtDay, fmtDayMonth, fmtDur, fmtTime, periodLabel, periodOf, shiftPeriod, type PeriodKind } from "@/lib/time";
 import type { Category, TimeEvent } from "@/lib/types";
+import { Calendar } from "./calendar";
 import { Donut, TrendChart, type Slice } from "./charts";
 import { useEvents, useNow, useProfile } from "./data";
 import { DeleteButton, EditModal } from "./event-form";
@@ -204,6 +205,7 @@ export function StatsView() {
   const [kind, setKind] = useState<PeriodKind>("day");
   // null follows the current period.
   const [picked, setPicked] = useState<number | null>(null);
+  const [picking, setPicking] = useState(false);
   const anchor = picked ?? now;
   const latest = periodOf(kind, anchor).end > now;
   const move = (by: 1 | -1) => {
@@ -219,23 +221,29 @@ export function StatsView() {
         <Segmented label="Period" options={KINDS} value={kind} onChange={setKind} />
         <div className="flex items-center justify-between gap-2">
           <button type="button" aria-label={`Previous ${kind}`} onClick={() => move(-1)} className={arrow}><Icon name="left" className="size-5" /></button>
-          <label className="relative flex min-h-11 items-center rounded-xl px-3 text-center text-[17px] font-semibold focus-within:outline-2 focus-within:outline-accent">
+          <button
+            type="button"
+            aria-expanded={picking}
+            onClick={() => setPicking(!picking)}
+            className={`min-h-11 rounded-full px-4 text-[17px] font-semibold ${picking ? "text-accent" : ""}`}
+          >
             {periodLabel(kind, anchor, now)}
-            <input
-              type="date"
-              aria-label="Go to date"
-              max={toDateInput(now)}
-              value={toDateInput(anchor)}
-              onClick={(e) => { try { e.currentTarget.showPicker(); } catch {} }}
-              onChange={(e) => {
-                const t = Date.parse(e.target.value);
-                if (!Number.isNaN(t) && t <= now) setPicked(periodOf(kind, t).end > now ? null : t);
-              }}
-              className="absolute inset-0 size-full cursor-pointer opacity-0"
-            />
-          </label>
+          </button>
           <button type="button" aria-label={`Next ${kind}`} onClick={() => move(1)} disabled={latest} className={arrow}><Icon name="right" className="size-5" /></button>
         </div>
+        {picking && (
+          <div className="card rise p-3">
+            <Calendar
+              value={anchor}
+              now={now}
+              max={now}
+              onChange={(d) => {
+                setPicked(periodOf(kind, d).end > now ? null : d);
+                setPicking(false);
+              }}
+            />
+          </div>
+        )}
       </div>
       <Report kind={kind} anchor={anchor} now={now} />
     </>
