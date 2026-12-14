@@ -38,3 +38,4 @@ On Vercel, import the repository and add the variables. In Atlas, allow access f
 - **Times** are stored as the wall-clock time you entered, so a day means your day wherever the server is.
 - **Sleep** belongs to the morning you woke up, whether you went to bed before or after midnight. Day statistics still split it at midnight. Naps are counted apart and never towards the nightly target.
 - **Privacy**: on Gemini's free tier, Google may use the event names it receives to improve its products.
+# rewind
