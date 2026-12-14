@@ -30,7 +30,6 @@ function Entries({ events, categories, kind, from, to }: { events: TimeEvent[]; 
   const [limit, setLimit] = useState(PAGE);
   const [editing, setEditing] = useState<TimeEvent | null>(null);
   const summary = kind !== "day" && view === "summary";
-  const extras = [...new Set(events.flatMap((e) => e.extra?.map(([k]) => k) ?? []))].slice(0, 8);
   // A day reads from morning to night, longer periods start with the latest.
   const rows = kind === "day" ? events : [...events].reverse();
   const titles = summary ? byTitle(events, from, to) : [];
@@ -74,7 +73,6 @@ function Entries({ events, categories, kind, from, to }: { events: TimeEvent[]; 
                     <th className={head}>End</th>
                     <th className={head}>Duration</th>
                     <th className={head}>Category</th>
-                    {extras.map((k) => <th key={k} className={head}>{k}</th>)}
                   </>
                 )}
               </tr>
@@ -99,9 +97,6 @@ function Entries({ events, categories, kind, from, to }: { events: TimeEvent[]; 
                       <td className={cell}>{fmtTime(e.end)}</td>
                       <td className={cell}>{fmtDur((e.end - e.start) / MIN)}</td>
                       <td className={cell}>{cat(e.categoryId)}</td>
-                      {extras.map((k) => (
-                        <td key={k} className={`${cell} max-w-56 truncate text-muted`}>{e.extra?.find(([n]) => n === k)?.[1]}</td>
-                      ))}
                     </tr>
                   ))}
             </tbody>

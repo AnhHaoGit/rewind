@@ -1,5 +1,5 @@
 import { MongoClient, type Db, type ObjectId } from "mongodb";
-import type { Category, SheetLink, TimeEvent, Timer } from "./types";
+import type { Category, TimeEvent, Timer } from "./types";
 
 export type UserDoc = {
   /** Google account id. */
@@ -7,7 +7,6 @@ export type UserDoc = {
   categories: Category[];
   sleepTarget: number;
   timer: Timer | null;
-  sheets: SheetLink[];
   createdAt: Date;
 };
 
@@ -18,13 +17,8 @@ export type EventDoc = Omit<TimeEvent, "id" | "start" | "end"> & {
   end: number;
   /** What was typed before AI clean-up. */
   rawTitle: string;
-  sheetId?: string;
-  /** Identifies a spreadsheet row, so syncing twice never duplicates it. */
-  sourceKey?: string;
-  /** Changed in Rewind, so a sync leaves it alone. */
+  /** Changed by the user, so a late AI answer leaves it alone. */
   edited?: boolean;
-  /** Deleted spreadsheet rows stay as markers, or the next sync would restore them. */
-  deleted?: boolean;
   createdAt: Date;
 };
 
@@ -40,10 +34,6 @@ async function open(uri: string): Promise<Db> {
   const db = client.db(process.env.MONGODB_DB || "rewind");
   const events = db.collection<EventDoc>("events");
   await events.createIndex({ userId: 1, start: 1 });
-  await events.createIndex(
-    { userId: 1, sourceKey: 1 },
-    { unique: true, partialFilterExpression: { sourceKey: { $type: "string" } } },
-  );
   return db;
 }
 
@@ -66,6 +56,5 @@ export function toEvent(d: EventDoc): TimeEvent {
     end: d.end,
     categoryId: d.categoryId,
     source: d.source,
-    ...(d.extra?.length && { extra: d.extra }),
   };
 }

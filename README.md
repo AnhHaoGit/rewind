@@ -12,7 +12,7 @@ cp .env.example .env.local   # then fill it in
 npm run dev
 ```
 
-`npm test` checks the date, sleep, statistics and spreadsheet logic.
+`npm test` checks the date, sleep and statistics logic.
 
 ## Environment variables
 
@@ -37,5 +37,4 @@ On Vercel, import the repository and add the variables. In Atlas, allow access f
 
 - **Times** are stored as the wall-clock time you entered, so a day means your day wherever the server is.
 - **Sleep** belongs to the morning you woke up, whether you went to bed before or after midnight. Day statistics still split it at midnight.
-- **Google Sheets** are read from a link shared as "Anyone with the link". Column names can be English or Vietnamese; the AI is asked when they are not recognised. Syncing again adds new rows, drops removed ones and keeps anything you edited in Rewind.
 - **Privacy**: on Gemini's free tier, Google may use the event names it receives to improve its products.

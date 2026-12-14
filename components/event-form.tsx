@@ -219,17 +219,6 @@ export function EventForm({
         </fieldset>
       )}
 
-      {event?.extra && (
-        <dl className="card divide-y divide-line px-4 text-[15px]">
-          {event.extra.map(([k, v], i) => (
-            <div key={i} className="flex justify-between gap-4 py-3">
-              <dt className="text-muted">{k}</dt>
-              <dd className="text-right break-words">{v}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-
       <div className="flex gap-3">
         {event && (
           <Button kind="danger" onClick={remove} disabled={busy}>Delete</Button>

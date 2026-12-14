@@ -9,7 +9,7 @@ export const GET = () =>
     const { events } = await collections();
     return events
       .aggregate([
-        { $match: { userId: user._id, deleted: { $ne: true }, categoryId: { $ne: SLEEP } } },
+        { $match: { userId: user._id, categoryId: { $ne: SLEEP } } },
         { $sort: { start: -1 } },
         { $limit: 150 },
         { $group: { _id: "$title", count: { $sum: 1 }, categoryId: { $first: "$categoryId" }, last: { $max: "$start" } } },

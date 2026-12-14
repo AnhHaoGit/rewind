@@ -14,7 +14,7 @@ export const GET = (req: Request) =>
     if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to)) throw new HttpError(400, "Invalid period.");
     const { events } = await collections();
     const docs = await events
-      .find({ userId: user._id, start: { $lt: to }, end: { $gt: from }, deleted: { $ne: true } })
+      .find({ userId: user._id, start: { $lt: to }, end: { $gt: from } })
       .sort({ start: 1 })
       .toArray();
     return docs.map(toEvent);
@@ -32,7 +32,7 @@ export const POST = (req: Request) =>
     // A name used before keeps its spelling and category without asking the AI.
     const title = tidy(rawTitle);
     const known = await events.findOne(
-      { userId: user._id, title, deleted: { $ne: true } },
+      { userId: user._id, title },
       { sort: { start: -1 }, collation: { locale: "en", strength: 2 } },
     );
     const doc: EventDoc = {

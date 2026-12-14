@@ -59,8 +59,7 @@ export function useActions() {
     },
     [mutate],
   );
-  const reloadProfile = useCallback(() => mutate("/api/me"), [mutate]);
-  return { refresh, updateProfile, reloadProfile };
+  return { refresh, updateProfile };
 }
 
 /** Current wall-clock minute; updates by itself. */

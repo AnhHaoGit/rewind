@@ -3,9 +3,9 @@
 import { signOut } from "next-auth/react";
 import { useState } from "react";
 import { COLORS, LOCKED, colorVar } from "@/lib/categories";
-import { fmtDate, fmtDur, fmtTime } from "@/lib/time";
+import { fmtDur } from "@/lib/time";
 import type { Category } from "@/lib/types";
-import { api, useActions, useNow, useProfile, useToast } from "./data";
+import { useActions, useProfile, useToast } from "./data";
 import { useTheme, type Theme } from "./theme";
 import { Button, Dot, Icon, Modal, PageTitle, Section, Segmented } from "./ui";
 
@@ -103,90 +103,6 @@ function CategoryEditor({ category, onClose }: { category: Category | null; onCl
   );
 }
 
-function Sheets() {
-  const { sheets } = useProfile();
-  const { refresh, updateProfile, reloadProfile } = useActions();
-  const now = useNow();
-  const toast = useToast();
-  const [url, setUrl] = useState("");
-  const [busy, setBusy] = useState("");
-
-  async function sync(link: string) {
-    setBusy(link);
-    try {
-      const r = await api<{ added: number; removed: number; skipped: number }>("/api/sheets", "POST", { url: link, now });
-      // Read the profile again: a sync can add categories.
-      await reloadProfile();
-      refresh();
-      setUrl("");
-      toast(
-        [`${r.added} new ${r.added === 1 ? "event" : "events"}`, r.removed && `${r.removed} removed`, r.skipped && `${r.skipped} incomplete rows skipped`]
-          .filter(Boolean)
-          .join(", "),
-      );
-    } catch (e) {
-      toast((e as Error).message, true);
-    } finally {
-      setBusy("");
-    }
-  }
-
-  return (
-    <Section title="Google Sheets">
-      <div className="card divide-y divide-line overflow-hidden">
-        <form
-          className="flex items-center gap-2 p-2 pl-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (url.trim()) sync(url.trim());
-          }}
-        >
-          <input
-            type="url"
-            required
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            aria-label="Google Sheets link"
-            placeholder="Paste a sheet link"
-            className="h-11 min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-muted"
-          />
-          <Button type="submit" className="min-h-11 px-4" disabled={Boolean(busy)}>
-            {busy && busy === url.trim() ? "Reading…" : "Import"}
-          </Button>
-        </form>
-        {sheets.map((s) => (
-          <div key={s.id} className="flex min-h-16 items-center gap-1 pr-2 pl-4">
-            <div className="min-w-0 flex-1 text-[15px]">
-              <a href={s.url} target="_blank" rel="noreferrer" className="block truncate font-medium text-accent">
-                {s.count} {s.count === 1 ? "event" : "events"}
-              </a>
-              <p className="text-muted">Synced {fmtDate(s.lastSync)}, {fmtTime(s.lastSync)}</p>
-            </div>
-            <button type="button" aria-label="Sync now" disabled={Boolean(busy)} onClick={() => sync(s.url)} className="grid size-11 place-items-center rounded-full text-accent">
-              <Icon name="sync" className={`size-5 ${busy === s.url ? "animate-spin" : ""}`} />
-            </button>
-            <button
-              type="button"
-              aria-label="Unlink sheet"
-              disabled={Boolean(busy)}
-              onClick={() => {
-                if (confirm("Unlink this sheet? Events already imported stay in Rewind."))
-                  updateProfile({ unlinkSheet: s.id }).catch((e) => toast(e.message, true));
-              }}
-              className="grid size-11 place-items-center rounded-full text-danger"
-            >
-              <Icon name="trash" className="size-5" />
-            </button>
-          </div>
-        ))}
-      </div>
-      <p className="mt-2 px-1 text-[13px] text-muted">
-        Share the sheet as “Anyone with the link”. It needs a date, event name, start and end time; other columns are kept too.
-      </p>
-    </Section>
-  );
-}
-
 export function ProfileView() {
   const me = useProfile();
   const { updateProfile } = useActions();
@@ -227,7 +143,6 @@ export function ProfileView() {
               />
             </div>
           </Section>
-          <Sheets />
           <Section title="AI clean-up">
             <p className="card px-4 py-3.5 text-[15px] text-muted">
               {me.aiEnabled

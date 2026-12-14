@@ -12,7 +12,7 @@ async function find(ctx: Ctx) {
   const { events } = await collections();
   const filter = { _id: new ObjectId(id), userId: user._id };
   const doc = await events.findOne(filter);
-  if (!doc || doc.deleted) throw new HttpError(404, "Event not found.");
+  if (!doc) throw new HttpError(404, "Event not found.");
   return { user, events, filter, doc };
 }
 
@@ -32,8 +32,7 @@ export const PATCH = (req: Request, ctx: Ctx) =>
 
 export const DELETE = (_req: Request, ctx: Ctx) =>
   respond(async () => {
-    const { events, filter, doc } = await find(ctx);
-    if (doc.sourceKey) await events.updateOne(filter, { $set: { deleted: true } });
-    else await events.deleteOne(filter);
+    const { events, filter } = await find(ctx);
+    await events.deleteOne(filter);
     return { ok: true };
   });

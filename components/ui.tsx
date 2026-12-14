@@ -13,8 +13,6 @@ const PATHS = {
   close: "M6 6l12 12M18 6 6 18",
   play: "M7 4.5v15l12-7.5-12-7.5Z",
   stop: "M6.5 6.5h11v11h-11z",
-  trash: "M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13",
-  sync: "M20 11a8 8 0 0 0-14.5-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.5 4l1.5-2M20 20v-5h-5",
 } as const;
 
 export function Icon({ name, className = "size-6" }: { name: keyof typeof PATHS; className?: string }) {

@@ -24,7 +24,6 @@ export async function requireUser(): Promise<{ user: UserDoc; identity: Identity
         categories: DEFAULT_CATEGORIES,
         sleepTarget: 480,
         timer: null,
-        sheets: [],
         createdAt: new Date(),
       },
     },

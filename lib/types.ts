@@ -13,16 +13,7 @@ export type TimeEvent = {
   start: number;
   end: number;
   categoryId: string;
-  source: "manual" | "timer" | "sheet";
-  /** Extra spreadsheet columns, kept as [column, value]. */
-  extra?: [string, string][];
-};
-
-export type SheetLink = {
-  id: string;
-  url: string;
-  lastSync: number;
-  count: number;
+  source: "manual" | "timer";
 };
 
 export type Timer = { title: string; categoryId: string; start: number };
@@ -35,6 +26,5 @@ export type Profile = {
   /** Minutes of sleep wanted per night. */
   sleepTarget: number;
   timer: Timer | null;
-  sheets: SheetLink[];
   aiEnabled: boolean;
 };

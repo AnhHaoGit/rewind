@@ -10,7 +10,6 @@ const toProfile = (user: UserDoc, identity: { name: string; email: string; image
   categories: user.categories,
   sleepTarget: user.sleepTarget,
   timer: user.timer,
-  sheets: user.sheets,
   aiEnabled: aiEnabled(),
 });
 
@@ -48,7 +47,6 @@ export const PATCH = (req: Request) =>
       if (!categories) throw new HttpError(400, "Please check the category names.");
       set.categories = categories;
     }
-    if ("unlinkSheet" in body) set.sheets = user.sheets.filter((s) => s.id !== body.unlinkSheet);
     if (!Object.keys(set).length) throw new HttpError(400, "Nothing to change.");
 
     const updated = await users.findOneAndUpdate({ _id: user._id }, { $set: set }, { returnDocument: "after" });
