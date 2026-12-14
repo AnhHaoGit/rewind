@@ -25,6 +25,10 @@ const PATHS = {
   film: "M4 5h16v14H4zM10 9v6l5-3-5-3Z",
   dots: "M6 12h.01M12 12h.01M18 12h.01",
   trash: "M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13",
+  pencil: "M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19 4 20ZM13.5 7l3.5 3.5",
+  sparkles: "M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8L11 4ZM19 16v4M17 18h4",
+  sun: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4",
+  checklist: "m4 6.5 1.5 1.5L8.5 5M4 16.5 5.5 18l3-3M12 7h8M12 17h8",
   play: "M7 4.5v15l12-7.5-12-7.5Z",
   stop: "M6.5 6.5h11v11h-11z",
 } as const;
@@ -39,7 +43,8 @@ export function Icon({ name, className = "size-6", stroke = 1.8 }: { name: keyof
 
 const CATEGORY_ICONS: Record<string, keyof typeof PATHS> = {
   study: "book", code: "code", workout: "dumbbell", food: "fork", girlfriend: "heart", family: "house", sleep: "moon",
-  nap: "zzz", sports: "ball", club: "flag", friends: "people", entertainment: "film", other: "dots",
+  nap: "zzz", sports: "ball", club: "flag", friends: "people", entertainment: "film",
+  cleaning: "sparkles", routine: "sun", planning: "checklist", other: "dots",
 };
 
 /** Coloured tile like the ones in iOS Settings. Your own categories show their first letter. */

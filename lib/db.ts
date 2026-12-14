@@ -5,6 +5,8 @@ export type UserDoc = {
   /** Google account id. */
   _id: string;
   categories: Category[];
+  /** Which default categories this account has been given. */
+  categoriesVersion?: number;
   sleepTarget: number;
   timer: Timer | null;
   createdAt: Date;

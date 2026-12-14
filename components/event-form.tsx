@@ -74,7 +74,23 @@ export function DeleteButton({ event }: { event: TimeEvent }) {
   );
 }
 
-/** One event in a list: tap to edit, or delete it right away. */
+export function EditButton({ event, onEdit }: { event: TimeEvent; onEdit: (e: TimeEvent) => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={`Edit ${event.title}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        onEdit(event);
+      }}
+      className="grid size-11 shrink-0 place-items-center rounded-full text-accent active:bg-fill"
+    >
+      <Icon name="pencil" className="size-5" />
+    </button>
+  );
+}
+
+/** One event in a list, with buttons to edit and delete it. Tapping the row also edits. */
 export function EventRow({ event, onEdit }: { event: TimeEvent; onEdit: (e: TimeEvent) => void }) {
   const { categories } = useProfile();
   const category = categoryOf(categories, event.categoryId);
@@ -84,12 +100,13 @@ export function EventRow({ event, onEdit }: { event: TimeEvent; onEdit: (e: Time
         <CategoryIcon category={category} className="size-10 rounded-xl" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[17px] font-medium">{event.title}</span>
-          <span className="block truncate text-[15px] text-muted">
-            {fmtTime(event.start)} – {fmtTime(event.end)} · {category.name}
+          <span className="block text-[15px] text-muted tabular-nums">
+            {fmtTime(event.start)} – {fmtTime(event.end)} · <span className="font-medium whitespace-nowrap text-ink">{fmtDur((event.end - event.start) / MIN)}</span>
           </span>
+          <span className="block truncate text-[15px] text-muted">{category.name}</span>
         </span>
-        <span className="text-[15px] font-medium tabular-nums">{fmtDur((event.end - event.start) / MIN)}</span>
       </button>
+      <EditButton event={event} onEdit={onEdit} />
       <DeleteButton event={event} />
     </div>
   );
@@ -274,7 +291,8 @@ export function EventForm({
 
       {!only && <CategoryPicker value={categoryId} onChange={setCategoryId} auto={!event} />}
 
-      <div className="flex gap-3">
+      {/* Stays in reach while editing, as the categories fill a phone screen. */}
+      <div className={event ? "sticky bottom-0 z-10 -mx-4 flex gap-3 bg-bg px-4 py-3" : "flex gap-3"}>
         {event && (
           <Button kind="danger" onClick={remove} disabled={busy}>Delete</Button>
         )}

@@ -1,6 +1,6 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "./auth";
-import { DEFAULT_CATEGORIES, NAP, SLEEP } from "./categories";
+import { CATEGORIES_VERSION, DEFAULT_CATEGORIES, NAP, SLEEP, withNewDefaults } from "./categories";
 import { collections, ConfigError, type UserDoc } from "./db";
 
 export class HttpError extends Error {
@@ -27,6 +27,15 @@ async function withNap(user: UserDoc): Promise<UserDoc> {
   return { ...user, categories };
 }
 
+/** Gives older accounts the newer default categories once, so removing one later sticks. */
+async function withLatest(user: UserDoc): Promise<UserDoc> {
+  if ((user.categoriesVersion ?? 1) >= CATEGORIES_VERSION) return user;
+  const { users } = await collections();
+  const set = { categories: withNewDefaults(user.categories), categoriesVersion: CATEGORIES_VERSION };
+  await users.updateOne({ _id: user._id, categoriesVersion: user.categoriesVersion ?? { $exists: false } }, { $set: set });
+  return { ...user, ...set };
+}
+
 type Identity = { name: string; email: string; image: string };
 
 export async function requireUser(): Promise<{ user: UserDoc; identity: Identity }> {
@@ -40,6 +49,7 @@ export async function requireUser(): Promise<{ user: UserDoc; identity: Identity
     {
       $setOnInsert: {
         categories: DEFAULT_CATEGORIES,
+        categoriesVersion: CATEGORIES_VERSION,
         sleepTarget: 480,
         timer: null,
         createdAt: new Date(),
@@ -48,7 +58,7 @@ export async function requireUser(): Promise<{ user: UserDoc; identity: Identity
     { upsert: true, returnDocument: "after" },
   );
   return {
-    user: await withNap(user!),
+    user: await withLatest(await withNap(user!)),
     identity: {
       name: session.user?.name ?? "",
       email: session.user?.email ?? "",

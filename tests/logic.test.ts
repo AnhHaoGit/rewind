@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { DEFAULT_CATEGORIES, OTHER, parseCategories, withNewDefaults } from "../lib/categories";
 import { buckets, byCategory, coveredMinutes, restDays, sleepSummary } from "../lib/stats";
 import { DAY, fmtClock, periodOf, resolveAuto, resolveRange, shiftPeriod } from "../lib/time";
 import type { TimeEvent } from "../lib/types";
@@ -52,4 +53,15 @@ test("periods", () => {
   assert.deepEqual(b.map((x) => x.label), ["1–6", "7–13", "14–20", "21–27", "28–31"]);
   assert.equal(b.reduce((s, x) => s + x.end - x.start, 0), 31 * DAY);
   assert.equal(buckets("year", t("2026-12-14T00:00")).length, 12);
+});
+
+test("older accounts get the new categories once, without doubling their own", () => {
+  const fresh = ["cleaning", "routine", "planning"];
+  const old = DEFAULT_CATEGORIES.filter((c) => !fresh.includes(c.id));
+  assert.deepEqual(withNewDefaults(old), DEFAULT_CATEGORIES);
+  assert.deepEqual(withNewDefaults(DEFAULT_CATEGORIES), DEFAULT_CATEGORIES);
+  const ids = withNewDefaults([{ id: "mine", name: "Dọn dẹp".normalize("NFD"), color: "blue" }, ...old]).map((c) => c.id);
+  assert.ok(!ids.includes("cleaning") && ids.includes("planning"));
+  assert.equal(ids.at(-1), OTHER);
+  assert.ok(parseCategories(DEFAULT_CATEGORIES));
 });

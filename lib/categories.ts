@@ -4,6 +4,7 @@ import type { Category } from "./types";
 export const COLORS = [
   "blue", "orange", "aqua", "yellow", "magenta", "green",
   "violet", "red", "sky", "brown", "plum", "gray", "lilac",
+  "teal", "peach", "lime",
 ] as const;
 
 export const SLEEP = "sleep";
@@ -26,8 +27,31 @@ export const DEFAULT_CATEGORIES: Category[] = [
   { id: "club", name: "Club", color: "sky" },
   { id: "friends", name: "Friends", color: "brown" },
   { id: "entertainment", name: "Entertainment", color: "plum" },
+  { id: "cleaning", name: "Cleaning", color: "teal" },
+  { id: "routine", name: "Daily routine", color: "peach" },
+  { id: "planning", name: "Planning", color: "lime" },
   { id: OTHER, name: "Other", color: "gray" },
 ];
+
+/** Raise this when adding default categories, so existing accounts get them once. */
+export const CATEGORIES_VERSION = 2;
+/** Added in version 2, with names people may already have given their own category. */
+const ADDED: Record<string, string[]> = {
+  cleaning: ["cleaning", "dọn dẹp"],
+  routine: ["daily routine", "sinh hoạt hàng ngày"],
+  planning: ["planning", "lên kế hoạch"],
+};
+
+/** Adds the newer defaults before "Other", skipping any the user already made. */
+export function withNewDefaults(categories: Category[]): Category[] {
+  const names = categories.map((c) => c.name.normalize("NFC").trim().toLowerCase());
+  const fresh = DEFAULT_CATEGORIES.filter(
+    (c) => ADDED[c.id] && !categories.some((own) => own.id === c.id) && !ADDED[c.id].some((n) => names.includes(n)),
+  );
+  const other = categories.findIndex((c) => c.id === OTHER);
+  const at = other < 0 ? categories.length : other;
+  return [...categories.slice(0, at), ...fresh, ...categories.slice(at)];
+}
 
 export const colorVar = (key: string) =>
   `var(--c-${(COLORS as readonly string[]).includes(key) ? key : "gray"})`;
@@ -41,7 +65,7 @@ export function categoryOf(categories: Category[], id: string): Category {
 
 /** Returns a clean category list, or null when the input is invalid. */
 export function parseCategories(input: unknown): Category[] | null {
-  if (!Array.isArray(input) || input.length > 60) return null;
+  if (!Array.isArray(input) || input.length > 80) return null;
   const out: Category[] = [];
   for (const c of input) {
     if (!c || typeof c.id !== "string" || !/^[\w-]{1,40}$/.test(c.id)) return null;
