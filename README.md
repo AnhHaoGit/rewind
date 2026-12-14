@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rewind
 
-## Getting Started
+A personal time tracker: log what you did, then see where your days, weeks, months and years went.
 
-First, run the development server:
+Next.js · MongoDB · Tailwind CSS · NextAuth (Google) · Gemini · Vercel
+
+## Run it
 
 ```bash
+npm install
+cp .env.example .env.local   # then fill it in
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npm test` checks the date, sleep, statistics and spreadsheet logic.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Name | Needed | Where to get it |
+| --- | --- | --- |
+| `NEXTAUTH_SECRET` | yes | `openssl rand -base64 32` |
+| `NEXTAUTH_URL` | locally | `http://localhost:3000`; leave it out on Vercel |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | yes | [Google Cloud](https://console.cloud.google.com/apis/credentials) → OAuth client ID → Web application |
+| `MONGODB_URI` | yes | [MongoDB Atlas](https://cloud.mongodb.com) → Connect → Drivers |
+| `GEMINI_API_KEY` | no | [Google AI Studio](https://aistudio.google.com/apikey), free. Without it, names are only trimmed and capitalised |
+| `ALLOWED_EMAILS` | no | Comma-separated accounts that may sign in. Empty means anyone |
+| `GEMINI_MODEL` | no | Defaults to `gemini-3.5-flash-lite` |
 
-## Learn More
+Add these authorised redirect URIs to the Google OAuth client:
 
-To learn more about Next.js, take a look at the following resources:
+- `http://localhost:3000/api/auth/callback/google`
+- `https://YOUR-DOMAIN/api/auth/callback/google`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+On Vercel, import the repository and add the variables. In Atlas, allow access from `0.0.0.0/0`, since Vercel has no fixed addresses.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Good to know
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Times** are stored as the wall-clock time you entered, so a day means your day wherever the server is.
+- **Sleep** belongs to the morning you woke up, whether you went to bed before or after midnight. Day statistics still split it at midnight.
+- **Google Sheets** are read from a link shared as "Anyone with the link". Column names can be English or Vietnamese; the AI is asked when they are not recognised. Syncing again adds new rows, drops removed ones and keeps anything you edited in Rewind.
+- **Privacy**: on Gemini's free tier, Google may use the event names it receives to improve its products.
