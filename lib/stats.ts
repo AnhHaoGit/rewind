@@ -97,6 +97,8 @@ export type RestDay = {
   night: Night | null;
   /** Minutes napped. */
   naps: number;
+  /** The entries behind this day. */
+  events: TimeEvent[];
 };
 
 const MERGE_GAP = 90 * MIN;
@@ -108,30 +110,37 @@ const MERGE_GAP = 90 * MIN;
  * everything in the Nap category count as naps.
  */
 export function restDays(events: TimeEvent[]): RestDay[] {
-  const blocks: Night[] = [];
+  const blocks: (Night & { events: TimeEvent[] })[] = [];
   for (const e of events.filter((e) => e.categoryId === SLEEP).sort((a, b) => a.start - b.start)) {
     const last = blocks.at(-1);
     if (last && e.start - last.wake <= MERGE_GAP) {
       last.asleep += Math.max(0, e.end - Math.max(e.start, last.wake)) / MIN;
       last.wake = Math.max(last.wake, e.end);
-    } else blocks.push({ bed: e.start, wake: e.end, asleep: (e.end - e.start) / MIN });
+      last.events.push(e);
+    } else blocks.push({ bed: e.start, wake: e.end, asleep: (e.end - e.start) / MIN, events: [e] });
   }
   const days = new Map<number, RestDay>();
   const at = (day: number) => {
-    const d = days.get(day) ?? { day, night: null, naps: 0 };
+    const d = days.get(day) ?? { day, night: null, naps: 0, events: [] };
     days.set(day, d);
     return d;
   };
   for (const b of blocks) {
     // Sleep that ends after 20:00 is the beginning of the next night.
     const d = at(dayStart(b.wake + 240 * MIN));
+    d.events.push(...b.events);
     if (!d.night) d.night = b;
     else if (b.asleep > d.night.asleep) {
       d.naps += d.night.asleep;
       d.night = b;
     } else d.naps += b.asleep;
   }
-  for (const e of events) if (e.categoryId === NAP) at(dayStart(e.end)).naps += (e.end - e.start) / MIN;
+  for (const e of events)
+    if (e.categoryId === NAP) {
+      const d = at(dayStart(e.end));
+      d.naps += (e.end - e.start) / MIN;
+      d.events.push(e);
+    }
   return [...days.values()].sort((a, b) => a.day - b.day);
 }
 

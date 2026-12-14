@@ -5,14 +5,14 @@ import { useRef, useState } from "react";
 import useSWR from "swr";
 import { categoryOf } from "@/lib/categories";
 import { byCategory, coveredMinutes, gaps, within } from "@/lib/stats";
-import { DAY, MIN, dayStart, fmtDur, fmtLongDay, fmtTime, minutesOf, periodOf } from "@/lib/time";
+import { DAY, dayStart, fmtDur, fmtLongDay, fmtTime, minutesOf, periodOf } from "@/lib/time";
 import type { TimeEvent } from "@/lib/types";
 import { api, useEvents, useNow, useProfile } from "./data";
 import { DayDial } from "./day-dial";
-import { Chip, EditModal, EventForm, type Draft } from "./event-form";
+import { Chip, EditModal, EventForm, EventRow, type Draft } from "./event-form";
 import { Goals } from "./goals";
 import { RunningTimer, TimerStart, useTimer } from "./timer";
-import { CategoryIcon, Empty, LoadError, PageTitle, Section, Segmented, Skeleton } from "./ui";
+import { Empty, LoadError, PageTitle, Section, Segmented, Skeleton } from "./ui";
 
 function Summary({ now }: { now: number }) {
   const { categories } = useProfile();
@@ -33,7 +33,6 @@ function Summary({ now }: { now: number }) {
 }
 
 function Today({ now, onFill, onEdit }: { now: number; onFill: (d: Draft) => void; onEdit: (e: TimeEvent) => void }) {
-  const { categories } = useProfile();
   const today = dayStart(now);
   const { data, error, mutate } = useEvents(today, today + DAY);
   if (error && !data) return <LoadError message={error.message} retry={() => mutate()} />;
@@ -50,16 +49,7 @@ function Today({ now, onFill, onEdit }: { now: number; onFill: (d: Draft) => voi
           {items.map(({ event, gap }) =>
             event ? (
               <li key={event.id}>
-                <button type="button" onClick={() => onEdit(event)} className="flex min-h-16 w-full items-center gap-3 px-4 py-2.5 text-left active:bg-fill">
-                  <CategoryIcon category={categoryOf(categories, event.categoryId)} className="size-10 rounded-xl" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[17px] font-medium">{event.title}</span>
-                    <span className="block truncate text-[15px] text-muted">
-                      {fmtTime(event.start)} – {fmtTime(event.end)} · {categoryOf(categories, event.categoryId).name}
-                    </span>
-                  </span>
-                  <span className="text-[15px] font-medium tabular-nums">{fmtDur((event.end - event.start) / MIN)}</span>
-                </button>
+                <EventRow event={event} onEdit={onEdit} />
               </li>
             ) : (
               <li key={`gap-${gap!.start}`}>

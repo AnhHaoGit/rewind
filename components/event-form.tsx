@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { NAP, SLEEP, colorVar } from "@/lib/categories";
+import { NAP, SLEEP, categoryOf, colorVar } from "@/lib/categories";
 import { DAY, MIN, dayStart, fmtClock, fmtDay, fmtDur, fmtTime, minutesOf, resolveAuto, resolveRange, toDateInput } from "@/lib/time";
 import type { TimeEvent } from "@/lib/types";
 import { api, useActions, useEvents, useNow, useProfile, useToast } from "./data";
 import { TimeWheel } from "./time-wheel";
-import { Button, Dot, Modal } from "./ui";
+import { Button, CategoryIcon, Dot, Icon, Modal } from "./ui";
 
 export type Draft = {
   title?: string;
@@ -33,6 +33,67 @@ export function useSaveEvent() {
   };
 }
 
+/** Asks first, then removes the event from the database, so no statistic counts it any more. */
+export function useDeleteEvent() {
+  const { refresh } = useActions();
+  const toast = useToast();
+  return async (event: TimeEvent): Promise<boolean> => {
+    const when = `${fmtDay(event.start)}, ${fmtTime(event.start)} – ${fmtTime(event.end)}`;
+    if (!confirm(`Delete "${event.title}" (${when})? This can't be undone.`)) return false;
+    try {
+      await api(`/api/events/${event.id}`, "DELETE");
+      await refresh();
+      toast("Event deleted");
+      return true;
+    } catch (e) {
+      toast((e as Error).message, true);
+      return false;
+    }
+  };
+}
+
+export function DeleteButton({ event }: { event: TimeEvent }) {
+  const deleteEvent = useDeleteEvent();
+  const [busy, setBusy] = useState(false);
+  return (
+    <button
+      type="button"
+      aria-label={`Delete ${event.title}`}
+      disabled={busy}
+      onClick={async (e) => {
+        e.stopPropagation();
+        setBusy(true);
+        await deleteEvent(event);
+        setBusy(false);
+      }}
+      className="grid size-11 shrink-0 place-items-center rounded-full text-danger active:bg-fill"
+    >
+      <Icon name="trash" className="size-5" />
+    </button>
+  );
+}
+
+/** One event in a list: tap to edit, or delete it right away. */
+export function EventRow({ event, onEdit }: { event: TimeEvent; onEdit: (e: TimeEvent) => void }) {
+  const { categories } = useProfile();
+  const category = categoryOf(categories, event.categoryId);
+  return (
+    <div className="flex items-center pr-1.5">
+      <button type="button" onClick={() => onEdit(event)} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2.5 pr-1 pl-4 text-left active:bg-fill">
+        <CategoryIcon category={category} className="size-10 rounded-xl" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[17px] font-medium">{event.title}</span>
+          <span className="block truncate text-[15px] text-muted">
+            {fmtTime(event.start)} – {fmtTime(event.end)} · {category.name}
+          </span>
+        </span>
+        <span className="text-[15px] font-medium tabular-nums">{fmtDur((event.end - event.start) / MIN)}</span>
+      </button>
+      <DeleteButton event={event} />
+    </div>
+  );
+}
+
 export function EventForm({
   event,
   draft = {},
@@ -48,6 +109,7 @@ export function EventForm({
   const now = useNow();
     const { refresh } = useActions();
   const save = useSaveEvent();
+  const deleteEvent = useDeleteEvent();
   const toast = useToast();
 
   const wasSleep = event?.categoryId === SLEEP;
@@ -109,17 +171,10 @@ export function EventForm({
   }
 
   async function remove() {
-    if (!event || !confirm(`Delete "${event.title}"? This can't be undone.`)) return;
+    if (!event) return;
     setBusy(true);
-    try {
-      await api(`/api/events/${event.id}`, "DELETE");
-      refresh();
-      toast("Event deleted");
-      onDone?.();
-    } catch (e) {
-      toast((e as Error).message, true);
-      setBusy(false);
-    }
+    if (await deleteEvent(event)) onDone?.();
+    else setBusy(false);
   }
 
   const timeRow = (which: "start" | "end", label: string, value: number, set: (v: number) => void) => (

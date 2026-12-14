@@ -7,7 +7,7 @@ import { MIN, fmtDay, fmtDayMonth, fmtDur, fmtTime, periodLabel, periodOf, shift
 import type { Category, TimeEvent } from "@/lib/types";
 import { Donut, TrendChart, type Slice } from "./charts";
 import { useEvents, useNow, useProfile } from "./data";
-import { EditModal } from "./event-form";
+import { DeleteButton, EditModal } from "./event-form";
 import { Goals } from "./goals";
 import { Button, Dot, Empty, Icon, LoadError, PageTitle, Section, Segmented, Skeleton, Stat } from "./ui";
 
@@ -73,6 +73,7 @@ function Entries({ events, categories, kind, from, to }: { events: TimeEvent[]; 
                     <th className={head}>End</th>
                     <th className={head}>Duration</th>
                     <th className={head}>Category</th>
+                    <th aria-label="Delete" className="sticky right-0 bg-card" />
                   </>
                 )}
               </tr>
@@ -97,6 +98,7 @@ function Entries({ events, categories, kind, from, to }: { events: TimeEvent[]; 
                       <td className={cell}>{fmtTime(e.end)}</td>
                       <td className={cell}>{fmtDur((e.end - e.start) / MIN)}</td>
                       <td className={cell}>{cat(e.categoryId)}</td>
+                      <td className="sticky right-0 w-12 bg-card pr-1.5"><DeleteButton event={e} /></td>
                     </tr>
                   ))}
             </tbody>

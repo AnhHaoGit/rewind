@@ -4,10 +4,11 @@ import { useState } from "react";
 import { NAP, SLEEP } from "@/lib/categories";
 import { restDays, sleepSummary, type Night, type RestDay } from "@/lib/stats";
 import { DAY, MIN, dayStart, fmtClock, fmtDay, fmtDayNumber, fmtDur, fmtTime, fmtWeekday, minutesOf } from "@/lib/time";
+import type { TimeEvent } from "@/lib/types";
 import { useEvents, useNow, useProfile } from "./data";
-import { EventForm } from "./event-form";
+import { EditModal, EventForm, EventRow } from "./event-form";
 import { RunningTimer, useTimer } from "./timer";
-import { Button, Dot, Empty, Icon, LoadError, PageTitle, Ring, Section, Segmented, Skeleton, Stat } from "./ui";
+import { Button, Dot, Empty, Icon, LoadError, Modal, PageTitle, Ring, Section, Segmented, Skeleton, Stat } from "./ui";
 
 const HOUR = 60 * MIN;
 type NightDay = RestDay & { night: Night };
@@ -173,6 +174,10 @@ function CombinedChart({ list, days }: { list: RestDay[]; days: number[] }) {
 }
 
 function Report({ list, days, target }: { list: RestDay[]; days: number[]; target: number }) {
+  const [openDay, setOpenDay] = useState<number | null>(null);
+  const [editing, setEditing] = useState<TimeEvent | null>(null);
+  // Looked up by day, so the dialog closes by itself when its last entry is deleted.
+  const opened = list.find((d) => d.day === openDay);
   const nights = list.filter((d): d is NightDay => d.night !== null);
   const sum = sleepSummary(nights.map((d) => d.night), target);
   const napped = list.filter((d) => d.naps);
@@ -206,9 +211,10 @@ function Report({ list, days, target }: { list: RestDay[]; days: number[]; targe
         </div>
       </Section>
       <Section title="Day by day">
-        <ul className="card divide-y divide-line px-4">
+        <ul className="card divide-y divide-line overflow-hidden">
           {[...list].reverse().map((d) => (
-            <li key={d.day} className="flex min-h-16 items-center gap-3 py-2">
+            <li key={d.day}>
+              <button type="button" onClick={() => setOpenDay(d.day)} className="flex min-h-16 w-full items-center gap-3 px-4 py-2 text-left active:bg-fill">
               <Ring value={d.night ? percentOf(d.night.asleep, target) : 0} color="var(--c-violet)" className="size-11" width={11}>
                 <span className="font-display text-[11px] font-semibold">{d.night ? `${percentOf(d.night.asleep, target)}%` : "–"}</span>
               </Ring>
@@ -220,10 +226,22 @@ function Report({ list, days, target }: { list: RestDay[]; days: number[]; targe
                 <span className="block font-display text-[17px] font-semibold">{d.night ? fmtDur(d.night.asleep) : "–"}</span>
                 {d.naps > 0 && <span className="block text-[13px] text-muted">+{fmtDur(d.naps)} nap</span>}
               </span>
+              <Icon name="right" className="size-4 shrink-0 text-muted" />
+              </button>
             </li>
           ))}
         </ul>
       </Section>
+      {opened && !editing && (
+        <Modal title={fmtDay(opened.day)} onClose={() => setOpenDay(null)}>
+          <ul className="card divide-y divide-line overflow-hidden">
+            {opened.events.map((e) => (
+              <li key={e.id}><EventRow event={e} onEdit={setEditing} /></li>
+            ))}
+          </ul>
+        </Modal>
+      )}
+      {editing && <EditModal event={editing} onClose={() => setEditing(null)} />}
     </div>
   );
 }
