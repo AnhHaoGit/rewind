@@ -1,5 +1,5 @@
 import { requireUser, respond } from "@/lib/api";
-import { SLEEP } from "@/lib/categories";
+import { NAP, SLEEP } from "@/lib/categories";
 import { collections } from "@/lib/db";
 
 /** Most used names of the last weeks, for one-tap entry. */
@@ -9,7 +9,7 @@ export const GET = () =>
     const { events } = await collections();
     return events
       .aggregate([
-        { $match: { userId: user._id, categoryId: { $ne: SLEEP } } },
+        { $match: { userId: user._id, categoryId: { $nin: [SLEEP, NAP] } } },
         { $sort: { start: -1 } },
         { $limit: 150 },
         { $group: { _id: "$title", count: { $sum: 1 }, categoryId: { $first: "$categoryId" }, last: { $max: "$start" } } },

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buckets, byCategory, coveredMinutes, nights, sleepSummary } from "../lib/stats";
+import { buckets, byCategory, coveredMinutes, restDays, sleepSummary } from "../lib/stats";
 import { DAY, fmtClock, periodOf, resolveAuto, resolveRange, shiftPeriod } from "../lib/time";
 import type { TimeEvent } from "../lib/types";
 
@@ -18,20 +18,23 @@ test("sleep is logged by the morning, other events by their start", () => {
   assert.equal(resolveAuto(t("2026-12-14T00:40"), 23 * 60, 30, false).end, t("2026-12-14T00:30"));
 });
 
-test("nights group bedtimes before and after midnight", () => {
-  const list = nights([
+test("nights group bedtimes before and after midnight, naps stay apart", () => {
+  const list = restDays([
     ev("2026-12-12T23:30", "2026-12-13T07:00"),
     ev("2026-12-14T00:30", "2026-12-14T04:00"),
     ev("2026-12-14T04:30", "2026-12-14T08:00"),
-    ev("2026-12-14T13:00", "2026-12-14T13:30"),
+    ev("2026-12-14T13:00", "2026-12-14T13:30", "nap"),
+    ev("2026-12-14T17:00", "2026-12-14T17:20"),
+    ev("2026-12-15T12:00", "2026-12-15T12:20", "nap"),
   ]);
-  assert.deepEqual(list.map((x) => [x.day, x.asleep, x.naps]), [
+  assert.deepEqual(list.map((x) => [x.day, x.night?.asleep, x.naps]), [
     [t("2026-12-13T00:00"), 450, 0],
-    [t("2026-12-14T00:00"), 420, 30],
+    [t("2026-12-14T00:00"), 420, 50],
+    [t("2026-12-15T00:00"), undefined, 20],
   ]);
-  const s = sleepSummary(list, 480)!;
+  const s = sleepSummary(list.flatMap((x) => x.night ?? []), 480)!;
   assert.equal(fmtClock(s.bedtime), "00:00");
-  assert.equal(s.debt, 60);
+  assert.equal(s.debt, 90);
 });
 
 test("statistics split events at midnight and stop at the window", () => {

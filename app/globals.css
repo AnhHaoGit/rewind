@@ -6,6 +6,11 @@
   color-scheme: light;
   --bg: #f2f2f7;
   --card: #ffffff;
+  --glass: #ffffffb8;
+  --edge: #ffffff;
+  --shadow: 0 1px 2px #1c1c1e0a, 0 10px 30px -12px #2a2a5a24;
+  --glow-a: #c9dcff;
+  --glow-b: #e6d8ff;
   --fill: #7878801f;
   --thumb: #ffffff;
   --ink: #1c1c1e;
@@ -27,12 +32,18 @@
   --c-brown: #93653c;
   --c-plum: #a03aa8;
   --c-gray: #8e8e93;
+  --c-lilac: #b9a2f2;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
   --bg: #000000;
   --card: #1c1c1e;
+  --glass: #2c2c2eb3;
+  --edge: #ffffff14;
+  --shadow: 0 10px 30px -12px #000;
+  --glow-a: #10244d;
+  --glow-b: #2a1a4d;
   --fill: #7878803d;
   --thumb: #636366;
   --ink: #f5f5f7;
@@ -53,11 +64,14 @@
   --c-sky: #2f9dc4;
   --c-brown: #ab7a4d;
   --c-plum: #bb58c3;
+  --c-lilac: #d6c7ff;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-card: var(--card);
+  --color-edge: var(--edge);
+  --font-display: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --color-fill: var(--fill);
   --color-thumb: var(--thumb);
   --color-ink: var(--ink);
@@ -81,6 +95,19 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
+  /* Soft light behind the top of every page. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: 26rem;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 90% at 12% 0%, var(--glow-a), transparent 70%),
+      radial-gradient(55% 80% at 92% 0%, var(--glow-b), transparent 70%);
+    mask-image: linear-gradient(#000, transparent);
+  }
   button, summary, select, [role="button"] {
     cursor: pointer;
     touch-action: manipulation;
@@ -101,7 +128,52 @@
 
 @utility card {
   background: var(--card);
-  border-radius: 1.25rem;
+  border-radius: 1.5rem;
+  box-shadow: inset 0 0 0 1px var(--edge), var(--shadow);
+}
+
+@utility glass {
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1px var(--edge), 0 12px 36px -10px #0000004d;
+  backdrop-filter: blur(24px) saturate(1.8);
+}
+
+@utility tint {
+  background: linear-gradient(160deg, color-mix(in oklab, var(--tint), white 18%), var(--tint));
+}
+
+/* Night sky behind the sleep summary; white text in both themes. */
+@utility night {
+  border-radius: 1.75rem;
+  color: #fff;
+  background:
+    radial-gradient(1.5px 1.5px at 12% 22%, #fff, transparent),
+    radial-gradient(1px 1px at 28% 12%, #fffc, transparent),
+    radial-gradient(1.5px 1.5px at 47% 30%, #fff9, transparent),
+    radial-gradient(1px 1px at 63% 14%, #fff, transparent),
+    radial-gradient(2px 2px at 81% 24%, #fffc, transparent),
+    radial-gradient(1px 1px at 92% 52%, #fffc, transparent),
+    radial-gradient(1px 1px at 7% 68%, #fff9, transparent),
+    linear-gradient(165deg, #12103d, #35228a 60%, #6a3fb5);
+  box-shadow: 0 18px 40px -18px #35228a;
+}
+
+@utility rise {
+  animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@utility draw {
+  animation: draw 1s cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dasharray: 0 200;
+  }
 }
 
 @utility no-scrollbar {

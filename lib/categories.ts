@@ -3,13 +3,15 @@ import type { Category } from "./types";
 /** Keys of the --c-* variables in globals.css. */
 export const COLORS = [
   "blue", "orange", "aqua", "yellow", "magenta", "green",
-  "violet", "red", "sky", "brown", "plum", "gray",
+  "violet", "red", "sky", "brown", "plum", "gray", "lilac",
 ] as const;
 
 export const SLEEP = "sleep";
+export const NAP = "nap";
 export const OTHER = "other";
-/** The app depends on these two, so they can be renamed but not removed. */
-export const LOCKED = [SLEEP, OTHER];
+/** The app depends on these, so they can be renamed but not removed. */
+export const LOCKED = [SLEEP, NAP, OTHER];
+export const isRest = (id: string) => id === SLEEP || id === NAP;
 
 export const DEFAULT_CATEGORIES: Category[] = [
   { id: "study", name: "Study", color: "blue" },
@@ -19,6 +21,7 @@ export const DEFAULT_CATEGORIES: Category[] = [
   { id: "girlfriend", name: "Girlfriend", color: "magenta" },
   { id: "family", name: "Family", color: "green" },
   { id: SLEEP, name: "Sleep", color: "violet" },
+  { id: NAP, name: "Nap", color: "lilac" },
   { id: "sports", name: "Sports", color: "red" },
   { id: "club", name: "Club", color: "sky" },
   { id: "friends", name: "Friends", color: "brown" },
@@ -38,7 +41,7 @@ export function categoryOf(categories: Category[], id: string): Category {
 
 /** Returns a clean category list, or null when the input is invalid. */
 export function parseCategories(input: unknown): Category[] | null {
-  if (!Array.isArray(input) || input.length > 40) return null;
+  if (!Array.isArray(input) || input.length > 60) return null;
   const out: Category[] = [];
   for (const c of input) {
     if (!c || typeof c.id !== "string" || !/^[\w-]{1,40}$/.test(c.id)) return null;

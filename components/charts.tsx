@@ -28,7 +28,7 @@ export function Donut({ title, slices }: { title: string; slices: Slice[] }) {
   return (
     <figure className="card p-4 sm:p-5" aria-label={title}>
       <figcaption className="text-[17px] font-semibold">{title}</figcaption>
-      <div className="relative mx-auto my-4 size-52">
+      <div className="rise relative mx-auto my-5 size-56">
         <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden>
           {arcs.map((a) => (
             <g key={a.id} onPointerEnter={(e) => e.pointerType === "mouse" && setActive(a.id)} onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)} onClick={() => setActive(a.id)} className="cursor-pointer">
@@ -55,7 +55,7 @@ export function Donut({ title, slices }: { title: string; slices: Slice[] }) {
         </svg>
         <div className="pointer-events-none absolute inset-9 flex flex-col items-center justify-center text-center">
           <span className="line-clamp-2 text-[13px] leading-tight font-medium text-muted">{shown?.label ?? "Total"}</span>
-          <span className="mt-0.5 text-[25px] leading-tight font-semibold tracking-tight">{fmtDur(shown?.minutes ?? total)}</span>
+          <span className="mt-0.5 font-display text-[28px] leading-tight font-semibold tracking-tight">{fmtDur(shown?.minutes ?? total)}</span>
           {shown && <span className="text-[13px] text-muted">{percent(shown.minutes, total)}</span>}
         </div>
       </div>

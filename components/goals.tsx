@@ -1,6 +1,7 @@
 import { colorVar } from "@/lib/categories";
 import { fmtDur } from "@/lib/time";
 import type { Category } from "@/lib/types";
+import { Ring } from "./ui";
 
 export function Goals({ categories, minutes }: { categories: Category[]; minutes: Map<string, number> }) {
   return (
@@ -8,17 +9,17 @@ export function Goals({ categories, minutes }: { categories: Category[]; minutes
       {categories.filter((c) => c.goal).map((c) => {
         const done = minutes.get(c.id) ?? 0;
         const left = c.goal! - done;
+        const percent = Math.floor((done / c.goal!) * 100);
         return (
-          <li key={c.id} className="py-3.5">
-            <div className="flex justify-between gap-3 text-[15px]">
-              <span className="font-medium">{c.name}</span>
-              <span className="text-muted tabular-nums">
+          <li key={c.id} className="flex items-center gap-4 py-3.5">
+            <Ring value={percent} color={colorVar(c.color)} className="size-14" width={12}>
+              <span className="font-display text-[13px] font-semibold">{percent}%</span>
+            </Ring>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[17px] font-medium">{c.name}</p>
+              <p className="text-[15px] text-muted">
                 {fmtDur(done)} of {fmtDur(c.goal!)} · {left > 0 ? `${fmtDur(left)} left` : "Reached ✓"}
-              </span>
-            </div>
-            <div className="relative mt-2 h-2 overflow-hidden rounded-full">
-              <div className="absolute inset-0 opacity-20" style={{ background: colorVar(c.color) }} />
-              <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.min(100, (done / c.goal!) * 100)}%`, background: colorVar(c.color) }} />
+              </p>
             </div>
           </li>
         );

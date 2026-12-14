@@ -1,4 +1,4 @@
-import { OTHER, SLEEP } from "./categories";
+import { NAP, OTHER, SLEEP } from "./categories";
 import { DAY, MIN, dayStart, fmtDayNumber, fmtMonthShort, fmtWeekday, minutesOf, periodOf, type PeriodKind } from "./time";
 import type { TimeEvent } from "./types";
 
@@ -88,13 +88,14 @@ export function buckets(kind: PeriodKind, t: number): Bucket[] {
 
 /* ---------- Sleep ---------- */
 
-export type Night = {
+export type Night = { bed: number; wake: number; asleep: number };
+
+export type RestDay = {
   /** The day you woke up. */
   day: number;
-  bed: number;
-  wake: number;
-  /** Minutes asleep in the main sleep. */
-  asleep: number;
+  /** null when only a nap was logged. */
+  night: Night | null;
+  /** Minutes napped. */
   naps: number;
 };
 
@@ -103,35 +104,40 @@ const MERGE_GAP = 90 * MIN;
 /**
  * Groups sleep by the day you woke up, so bedtimes before and after midnight
  * land on the same night. Sleeps less than 90 minutes apart are one broken
- * night; the longest block of the day is the night and the rest are naps.
+ * night. The longest block of the day is the night; shorter ones and
+ * everything in the Nap category count as naps.
  */
-export function nights(events: TimeEvent[]): Night[] {
-  type Block = { start: number; end: number; asleep: number };
-  const blocks: Block[] = [];
+export function restDays(events: TimeEvent[]): RestDay[] {
+  const blocks: Night[] = [];
   for (const e of events.filter((e) => e.categoryId === SLEEP).sort((a, b) => a.start - b.start)) {
     const last = blocks.at(-1);
-    if (last && e.start - last.end <= MERGE_GAP) {
-      last.asleep += Math.max(0, e.end - Math.max(e.start, last.end)) / MIN;
-      last.end = Math.max(last.end, e.end);
-    } else blocks.push({ start: e.start, end: e.end, asleep: (e.end - e.start) / MIN });
+    if (last && e.start - last.wake <= MERGE_GAP) {
+      last.asleep += Math.max(0, e.end - Math.max(e.start, last.wake)) / MIN;
+      last.wake = Math.max(last.wake, e.end);
+    } else blocks.push({ bed: e.start, wake: e.end, asleep: (e.end - e.start) / MIN });
   }
-  const days = new Map<number, Block[]>();
+  const days = new Map<number, RestDay>();
+  const at = (day: number) => {
+    const d = days.get(day) ?? { day, night: null, naps: 0 };
+    days.set(day, d);
+    return d;
+  };
   for (const b of blocks) {
     // Sleep that ends after 20:00 is the beginning of the next night.
-    const day = dayStart(b.end + 240 * MIN);
-    days.set(day, [...(days.get(day) ?? []), b]);
+    const d = at(dayStart(b.wake + 240 * MIN));
+    if (!d.night) d.night = b;
+    else if (b.asleep > d.night.asleep) {
+      d.naps += d.night.asleep;
+      d.night = b;
+    } else d.naps += b.asleep;
   }
-  return [...days]
-    .map(([day, list]) => {
-      const main = list.reduce((a, b) => (b.asleep > a.asleep ? b : a));
-      const total = list.reduce((n, b) => n + b.asleep, 0);
-      return { day, bed: main.start, wake: main.end, asleep: main.asleep, naps: total - main.asleep };
-    })
-    .sort((a, b) => a.day - b.day);
+  for (const e of events) if (e.categoryId === NAP) at(dayStart(e.end)).naps += (e.end - e.start) / MIN;
+  return [...days.values()].sort((a, b) => a.day - b.day);
 }
 
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
+/** Night sleep only; naps never count towards the target. */
 export function sleepSummary(list: Night[], target: number) {
   if (!list.length) return null;
   // Counted from noon, so 23:30 and 00:30 average to 00:00 and not to 12:00.
@@ -144,6 +150,6 @@ export function sleepSummary(list: Night[], target: number) {
     /** Typical distance from the average bedtime, in minutes. */
     spread: Math.sqrt(mean(beds.map((b) => (b - avgBed) ** 2))),
     /** Positive when you slept less than the target. */
-    debt: list.reduce((d, n) => d + target - n.asleep - n.naps, 0),
+    debt: list.reduce((d, n) => d + target - n.asleep, 0),
   };
 }

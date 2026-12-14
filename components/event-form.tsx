@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { SLEEP, colorVar } from "@/lib/categories";
+import { NAP, SLEEP, colorVar } from "@/lib/categories";
 import { DAY, MIN, dayStart, fmtClock, fmtDay, fmtDur, fmtTime, minutesOf, resolveAuto, resolveRange, toDateInput } from "@/lib/time";
 import type { TimeEvent } from "@/lib/types";
 import { api, useActions, useEvents, useNow, useProfile, useToast } from "./data";
@@ -36,23 +36,23 @@ export function useSaveEvent() {
 export function EventForm({
   event,
   draft = {},
-  sleepOnly = false,
+  only,
   onDone,
 }: {
   event?: TimeEvent;
   draft?: Draft;
-  sleepOnly?: boolean;
+  /** Locks the category, as on the Sleep page. */
+  only?: typeof SLEEP | typeof NAP;
   onDone?: () => void;
 }) {
   const now = useNow();
-  const { categories, aiEnabled } = useProfile();
-  const { refresh } = useActions();
+    const { refresh } = useActions();
   const save = useSaveEvent();
   const toast = useToast();
 
   const wasSleep = event?.categoryId === SLEEP;
   const [title, setTitle] = useState(event?.title ?? draft.title ?? "");
-  const [categoryId, setCategoryId] = useState(event?.categoryId ?? draft.categoryId ?? (sleepOnly ? SLEEP : ""));
+  const [categoryId, setCategoryId] = useState(event?.categoryId ?? draft.categoryId ?? only ?? "");
   // null means "today", and keeps up when midnight passes.
   const [day, setDay] = useState<number | null>(
     event ? dayStart(wasSleep ? event.end : event.start) : (draft.day ?? null),
@@ -66,11 +66,12 @@ export function EventForm({
   const [busy, setBusy] = useState(false);
 
   const sleep = categoryId === SLEEP;
+  const fallback = sleep ? "Sleep" : categoryId === NAP ? "Nap" : "";
   const range = day === null ? resolveAuto(now, start, end, sleep) : resolveRange(day, start, end, sleep);
   const length = (range.end - range.start) / MIN;
   const nearby = useEvents(dayStart(range.start), dayStart(range.end) + DAY).data;
   const overlap = nearby?.find((e) => e.id !== event?.id && e.start < range.end && e.end > range.start);
-  const name = title.trim() || (sleep ? "Sleep" : "");
+  const name = title.trim() || fallback;
 
   async function submit() {
     if (!name) return toast("Please enter a name.", true);
@@ -93,7 +94,7 @@ export function EventForm({
         // The next event usually begins where this one ended.
         setTitle("");
         setOpen(null);
-        if (!sleepOnly) {
+        if (!only) {
           setCategoryId("");
           setStart(end);
           setEnd(null);
@@ -161,18 +162,18 @@ export function EventForm({
       className="space-y-4"
     >
       <div className="card overflow-hidden">
-        {!sleepOnly && (
+        {!only && (
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             maxLength={200}
             aria-label="Event name"
-            placeholder={sleep ? "Sleep" : "What did you do?"}
+            placeholder={fallback || "What did you do?"}
             enterKeyHint="done"
             className="h-14 w-full bg-transparent px-4 text-[19px] font-medium outline-none placeholder:font-normal placeholder:text-muted"
           />
         )}
-        <label className={`flex min-h-13 items-center justify-between pr-3 pl-4 ${sleepOnly ? "" : "border-t border-line"}`}>
+        <label className={`flex min-h-13 items-center justify-between pr-3 pl-4 ${only ? "" : "border-t border-line"}`}>
           <span className="text-[17px]">{sleep ? "Woke up on" : "Date"}</span>
           <input
             type="date"
@@ -201,44 +202,54 @@ export function EventForm({
         </p>
       </div>
 
-      {!sleepOnly && (
-        <fieldset className="min-w-0">
-          <legend className="mb-2 px-1 text-[15px] font-medium text-muted">Category</legend>
-          <div className="flex flex-wrap gap-2">
-            {!event && (
-              <Chip selected={!categoryId} onClick={() => setCategoryId("")}>
-                {aiEnabled ? "✦ Auto" : "Auto"}
-              </Chip>
-            )}
-            {categories.map((c) => (
-              <Chip key={c.id} selected={categoryId === c.id} color={c.color} onClick={() => setCategoryId(c.id)}>
-                {c.name}
-              </Chip>
-            ))}
-          </div>
-        </fieldset>
-      )}
+      {!only && <CategoryPicker value={categoryId} onChange={setCategoryId} auto={!event} />}
 
       <div className="flex gap-3">
         {event && (
           <Button kind="danger" onClick={remove} disabled={busy}>Delete</Button>
         )}
         <Button type="submit" className="flex-1" disabled={busy}>
-          {busy ? "Saving…" : event ? "Save changes" : sleepOnly ? "Save sleep" : "Save event"}
+          {busy ? "Saving…" : event ? "Save changes" : sleep ? "Save sleep" : categoryId === NAP ? "Save nap" : "Save event"}
         </Button>
       </div>
     </form>
   );
 }
 
+export function CategoryPicker({ value, onChange, auto = true, oneRow = false }: { value: string; onChange: (id: string) => void; auto?: boolean; oneRow?: boolean }) {
+  const { categories, aiEnabled } = useProfile();
+  return (
+    <fieldset className="min-w-0">
+      <legend className="mb-2 px-1 text-[15px] font-medium text-muted">Category</legend>
+      <div className={oneRow ? "no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:px-0 [&>*]:shrink-0" : "flex flex-wrap gap-2"}>
+        {auto && (
+          <Chip selected={!value} onClick={() => onChange("")}>
+            {aiEnabled ? "✦ Auto" : "Auto"}
+          </Chip>
+        )}
+        {categories.map((c) => (
+          <Chip key={c.id} selected={value === c.id} color={c.color} onClick={() => onChange(c.id)}>
+            {c.name}
+          </Chip>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export function Chip({ selected = false, color, onClick, children }: { selected?: boolean; color?: string; onClick: () => void; children: React.ReactNode }) {
+  const hue = color ? colorVar(color) : "var(--accent)";
   return (
     <button
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 bg-card px-4 text-[15px] font-medium"
-      style={{ borderColor: selected ? (color ? colorVar(color) : "var(--accent)") : "transparent" }}
+      className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-medium shadow-(--shadow) transition-transform active:scale-95"
+      style={{
+        background: selected ? `color-mix(in oklab, ${hue} 18%, var(--card))` : "var(--card)",
+        outline: selected ? `2px solid ${hue}` : undefined,
+        outlineOffset: -2,
+      }}
     >
       {color && <Dot color={color} />}
       {children}

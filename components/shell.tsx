@@ -29,8 +29,8 @@ function SignIn() {
   const denied = typeof window !== "undefined" && new URLSearchParams(location.search).has("error");
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center px-6 py-12 text-center">
-      <Logo className="size-20" />
-      <h1 className="mt-6 text-[40px] leading-tight font-bold tracking-tight">Rewind</h1>
+      <Logo className="rise size-24 drop-shadow-[0_18px_30px_#0071e355]" />
+      <h1 className="mt-6 text-[48px] leading-tight font-bold tracking-tight">Rewind</h1>
       <p className="mt-2 max-w-xs text-[19px] text-muted">See where your time really goes.</p>
       {denied && (
         <p role="alert" className="mt-6 max-w-xs text-[15px] text-danger">
@@ -53,24 +53,32 @@ function SignIn() {
 
 function Nav() {
   const path = usePathname();
+  const at = TABS.findIndex(([href]) => href === path);
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:inset-y-0 md:right-auto md:w-56 md:border-t-0 md:border-r md:p-4"
+      className="glass fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)*0.6+0.75rem)] z-30 mx-auto max-w-md rounded-full p-1.5 md:inset-y-4 md:right-auto md:left-4 md:mx-0 md:w-56 md:rounded-[1.75rem] md:p-4"
     >
       <div className="mb-6 hidden items-center gap-3 px-2 pt-2 md:flex">
         <Logo />
         <span className="text-xl font-bold tracking-tight">Rewind</span>
       </div>
-      <ul className="flex md:flex-col md:gap-1">
+      <ul className="relative flex md:flex-col md:gap-1">
+        {at >= 0 && (
+          <li
+            aria-hidden
+            className="absolute inset-y-0 left-0 w-1/4 rounded-full bg-fill transition-transform duration-300 ease-[cubic-bezier(0.3,1.2,0.4,1)] md:hidden"
+            style={{ transform: `translateX(${at * 100}%)` }}
+          />
+        )}
         {TABS.map(([href, label, icon]) => {
           const active = path === href;
           return (
-            <li key={href} className="flex-1">
+            <li key={href} className="relative flex-1">
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-[52px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium md:min-h-11 md:flex-row md:justify-start md:gap-3 md:rounded-xl md:px-3 md:text-[15px] ${
+                className={`flex min-h-[50px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium md:min-h-11 md:flex-row md:justify-start md:gap-3 md:rounded-2xl md:px-3 md:text-[15px] ${
                   active ? "text-accent md:bg-fill" : "text-muted"
                 }`}
               >
@@ -85,7 +93,7 @@ function Nav() {
   );
 }
 
-const CONTENT = "mx-auto max-w-5xl px-4 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-[calc(env(safe-area-inset-bottom)+6rem)] md:px-8 md:pt-10 md:pb-12";
+const CONTENT = "mx-auto max-w-5xl px-4 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-[calc(env(safe-area-inset-bottom)+7rem)] md:px-8 md:pt-10 md:pb-12";
 
 export function Shell({ children }: { children: ReactNode }) {
   const { data, error, mutate } = useMe();
@@ -93,7 +101,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <ToastProvider>
       <Nav />
-      <main className="md:pl-56">
+      <main className="md:pl-60">
         <div className={CONTENT}>
           {data ? (
             <ProfileProvider value={data}>{children}</ProfileProvider>

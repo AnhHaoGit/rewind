@@ -14,6 +14,12 @@ export function nowWall(): number {
   return Math.floor((d.getTime() - d.getTimezoneOffset() * MIN) / MIN) * MIN;
 }
 
+/** Same clock with seconds, for the running timer. */
+export function nowExact(): number {
+  const d = new Date();
+  return d.getTime() - d.getTimezoneOffset() * MIN;
+}
+
 export const dayStart = (t: number) => Math.floor(t / DAY) * DAY;
 export const minutesOf = (t: number) => Math.round((t - dayStart(t)) / MIN);
 

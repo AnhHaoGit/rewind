@@ -1,12 +1,30 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "./auth";
-import { DEFAULT_CATEGORIES } from "./categories";
+import { DEFAULT_CATEGORIES, NAP, SLEEP } from "./categories";
 import { collections, ConfigError, type UserDoc } from "./db";
 
 export class HttpError extends Error {
   constructor(public status: number, message: string) {
     super(message);
   }
+}
+
+/** Accounts made before the Nap category existed get it on their next visit. */
+async function withNap(user: UserDoc): Promise<UserDoc> {
+  if (user.categories.some((c) => c.id === NAP)) return user;
+  const { users, events } = await collections();
+  const categories = [...user.categories];
+  const own = categories.findIndex((c) => c.name.trim().toLowerCase() === "nap");
+  if (own >= 0) {
+    // Their own "Nap" category becomes the built-in one, with its events.
+    await events.updateMany({ userId: user._id, categoryId: categories[own].id }, { $set: { categoryId: NAP } });
+    categories[own] = { ...categories[own], id: NAP };
+  } else {
+    const nap = DEFAULT_CATEGORIES.find((c) => c.id === NAP)!;
+    categories.splice(categories.findIndex((c) => c.id === SLEEP) + 1, 0, nap);
+  }
+  await users.updateOne({ _id: user._id, "categories.id": { $ne: NAP } }, { $set: { categories } });
+  return { ...user, categories };
 }
 
 type Identity = { name: string; email: string; image: string };
@@ -30,7 +48,7 @@ export async function requireUser(): Promise<{ user: UserDoc; identity: Identity
     { upsert: true, returnDocument: "after" },
   );
   return {
-    user: user!,
+    user: await withNap(user!),
     identity: {
       name: session.user?.name ?? "",
       email: session.user?.email ?? "",

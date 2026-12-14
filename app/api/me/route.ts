@@ -2,7 +2,6 @@ import { aiEnabled } from "@/lib/ai";
 import { HttpError, readJson, requireUser, respond } from "@/lib/api";
 import { OTHER, parseCategories } from "@/lib/categories";
 import { collections, type UserDoc } from "@/lib/db";
-import { MIN } from "@/lib/time";
 import type { Profile, Timer } from "@/lib/types";
 
 const toProfile = (user: UserDoc, identity: { name: string; email: string; image: string }): Profile => ({
@@ -24,7 +23,7 @@ function parseTimer(v: unknown): Timer | null {
   const t = v as Partial<Timer>;
   if (typeof t !== "object" || typeof t.title !== "string" || typeof t.categoryId !== "string")
     throw new HttpError(400, "Invalid timer.");
-  if (!Number.isSafeInteger(t.start) || t.start! % MIN) throw new HttpError(400, "Invalid timer.");
+  if (!Number.isSafeInteger(t.start)) throw new HttpError(400, "Invalid timer.");
   return { title: t.title.slice(0, 200), categoryId: t.categoryId.slice(0, 40), start: t.start! };
 }
 

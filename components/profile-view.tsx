@@ -7,7 +7,7 @@ import { fmtDur } from "@/lib/time";
 import type { Category } from "@/lib/types";
 import { useActions, useProfile, useToast } from "./data";
 import { useTheme, type Theme } from "./theme";
-import { Button, Dot, Icon, Modal, PageTitle, Section, Segmented } from "./ui";
+import { Button, CategoryIcon, Dot, Icon, Modal, PageTitle, Section, Segmented } from "./ui";
 
 const THEMES: readonly (readonly [Theme, string])[] = [["system", "Auto"], ["light", "Light"], ["dark", "Dark"]];
 const FIELD = "h-12 w-full rounded-xl bg-card px-4 text-[17px] outline-offset-0 placeholder:text-muted";
@@ -65,7 +65,7 @@ function CategoryEditor({ category, onClose }: { category: Category | null; onCl
         }}
       >
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} aria-label="Category name" placeholder="Name" className={FIELD} />
-        <div role="group" aria-label="Colour" className="grid grid-cols-6 justify-items-center gap-2">
+        <div role="group" aria-label="Colour" className="grid grid-cols-7 justify-items-center gap-2">
           {COLORS.map((c) => (
             <button
               key={c}
@@ -73,10 +73,10 @@ function CategoryEditor({ category, onClose }: { category: Category | null; onCl
               aria-label={c}
               aria-pressed={c === color}
               onClick={() => setColor(c)}
-              className="grid size-11 place-items-center rounded-full border-[3px]"
+              className="grid size-10 place-items-center rounded-full border-[3px]"
               style={{ borderColor: c === color ? colorVar(c) : "transparent" }}
             >
-              <Dot color={c} className="size-8" />
+              <Dot color={c} className="size-7" />
             </button>
           ))}
         </div>
@@ -160,7 +160,7 @@ export function ProfileView() {
               {me.categories.map((c) => (
                 <li key={c.id}>
                   <button type="button" onClick={() => setEditing(c)} className="flex min-h-13 w-full items-center gap-3 px-4 text-left text-[17px] active:bg-fill">
-                    <Dot color={c.color} className="size-3" />
+                    <CategoryIcon category={c} className="size-8 rounded-[10px]" />
                     <span className="min-w-0 flex-1 truncate">{c.name}</span>
                     {c.goal && <span className="text-[15px] text-muted">{fmtDur(c.goal)} / week</span>}
                     <Icon name="right" className="size-4 text-muted" />
@@ -169,7 +169,7 @@ export function ProfileView() {
               ))}
             </ul>
           </Section>
-          <Button kind="danger" className="w-full bg-card" onClick={() => signOut({ callbackUrl: "/" })}>Sign out</Button>
+          <Button kind="danger" className="w-full" onClick={() => signOut({ callbackUrl: "/" })}>Sign out</Button>
         </div>
       </div>
       {editing && <CategoryEditor category={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}

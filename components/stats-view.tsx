@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { COLORS, categoryOf } from "@/lib/categories";
+import { COLORS, categoryOf, isRest } from "@/lib/categories";
 import { buckets, byCategory, byTitle, coveredMinutes, minutesIn, within } from "@/lib/stats";
 import { MIN, fmtDay, fmtDayMonth, fmtDur, fmtTime, periodLabel, periodOf, shiftPeriod, toDateInput, type PeriodKind } from "@/lib/time";
 import type { Category, TimeEvent } from "@/lib/types";
@@ -134,7 +134,7 @@ function Report({ kind, anchor, now }: { kind: PeriodKind; anchor: number; now: 
   const tracked = coveredMinutes(events, from, to);
   const elapsed = (to - from) / MIN;
   const days = Math.max(1, Math.ceil(elapsed / 1440));
-  const longest = events.filter((e) => e.categoryId !== "sleep").reduce<TimeEvent | null>(
+  const longest = events.filter((e) => !isRest(e.categoryId)).reduce<TimeEvent | null>(
     (a, b) => (!a || minutesIn(b, from, to) > minutesIn(a, from, to) ? b : a), null);
   const changes = categories
     .map((c) => ({ c, now: current.get(c.id) ?? 0, before: before.get(c.id) ?? 0 }))
