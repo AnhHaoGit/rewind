@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DEFAULT_CATEGORIES, OTHER, parseCategories, withNewDefaults } from "../lib/categories";
+import { COLORS, DEFAULT_CATEGORIES, OTHER, PICKER_COLORS, parseCategories, withNewDefaults } from "../lib/categories";
 import { buckets, byCategory, coveredMinutes, restDays, sleepSummary } from "../lib/stats";
 import { DAY, fmtClock, periodOf, resolveAuto, resolveRange, shiftPeriod } from "../lib/time";
 import type { TimeEvent } from "../lib/types";
@@ -64,4 +64,8 @@ test("older accounts get the new categories once, without doubling their own", (
   assert.ok(!ids.includes("cleaning") && ids.includes("planning"));
   assert.equal(ids.at(-1), OTHER);
   assert.ok(parseCategories(DEFAULT_CATEGORIES));
+});
+
+test("the colour picker offers every colour once", () => {
+  assert.deepEqual([...PICKER_COLORS].sort(), [...COLORS].sort());
 });

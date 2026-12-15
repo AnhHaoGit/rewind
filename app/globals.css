@@ -36,6 +36,18 @@
   --c-teal: #0b7285;
   --c-peach: #f5ab8f;
   --c-lime: #94b81a;
+  --c-indigo: #2f3fa0;
+  --c-navy: #1f3d73;
+  --c-mint: #8fe3c8;
+  --c-forest: #2c6a39;
+  --c-olive: #6b7a1a;
+  --c-gold: #b8860b;
+  --c-grape: #5a2a86;
+  --c-rose: #cf2462;
+  --c-crimson: #9e1a1f;
+  --c-sand: #c4a07a;
+  --c-slate: #4a5568;
+  --c-graphite: #3a3a3c;
 }
 
 [data-theme="dark"] {
@@ -71,6 +83,18 @@
   --c-teal: #1f7f8c;
   --c-peach: #f7bda6;
   --c-lime: #b3cf3f;
+  --c-indigo: #4f5bd5;
+  --c-navy: #5577b8;
+  --c-mint: #5fd6b2;
+  --c-forest: #3f8a4a;
+  --c-olive: #aaa64a;
+  --c-gold: #ddb83e;
+  --c-grape: #7446b0;
+  --c-rose: #c2305f;
+  --c-crimson: #b3262b;
+  --c-sand: #cfae8a;
+  --c-slate: #8c9cb0;
+  --c-graphite: #c7c7cc;
 }
 
 @theme inline {

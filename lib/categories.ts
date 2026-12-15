@@ -4,8 +4,17 @@ import type { Category } from "./types";
 export const COLORS = [
   "blue", "orange", "aqua", "yellow", "magenta", "green",
   "violet", "red", "sky", "brown", "plum", "gray", "lilac",
-  "teal", "peach", "lime",
+  "teal", "peach", "lime", "indigo", "navy", "mint", "forest", "olive", "gold",
+  "grape", "rose", "crimson", "sand", "slate", "graphite",
 ] as const;
+
+/** The same colours ordered around the colour wheel, for the colour picker. */
+export const PICKER_COLORS: readonly (typeof COLORS)[number][] = [
+  "red", "crimson", "rose", "magenta", "peach", "orange", "brown",
+  "sand", "yellow", "gold", "olive", "lime", "green", "forest",
+  "mint", "aqua", "teal", "sky", "blue", "indigo", "navy",
+  "violet", "lilac", "grape", "plum", "slate", "gray", "graphite",
+];
 
 export const SLEEP = "sleep";
 export const NAP = "nap";

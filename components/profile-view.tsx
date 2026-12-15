@@ -2,7 +2,7 @@
 
 import { signOut } from "next-auth/react";
 import { useState } from "react";
-import { COLORS, LOCKED, colorVar } from "@/lib/categories";
+import { COLORS, LOCKED, PICKER_COLORS, colorVar } from "@/lib/categories";
 import { fmtDur } from "@/lib/time";
 import type { Category } from "@/lib/types";
 import { useActions, useProfile, useToast } from "./data";
@@ -66,7 +66,7 @@ function CategoryEditor({ category, onClose }: { category: Category | null; onCl
       >
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} aria-label="Category name" placeholder="Name" className={FIELD} />
         <div role="group" aria-label="Colour" className="grid grid-cols-7 justify-items-center gap-2">
-          {COLORS.map((c) => (
+          {PICKER_COLORS.map((c) => (
             <button
               key={c}
               type="button"
