@@ -160,7 +160,7 @@ export function ProfileView() {
               {me.categories.map((c) => (
                 <li key={c.id}>
                   <button type="button" onClick={() => setEditing(c)} className="flex min-h-13 w-full items-center gap-3 px-4 text-left text-[17px] active:bg-fill">
-                    <CategoryIcon category={c} className="size-8 rounded-[10px]" />
+                    <CategoryIcon category={c} className="size-8" />
                     <span className="min-w-0 flex-1 truncate">{c.name}</span>
                     {c.goal && <span className="text-[15px] text-muted">{fmtDur(c.goal)} / week</span>}
                     <Icon name="right" className="size-4 text-muted" />

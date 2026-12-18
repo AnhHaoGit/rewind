@@ -145,7 +145,7 @@ function Report({ kind, anchor, now }: { kind: PeriodKind; anchor: number; now: 
 
   return (
     <div className="space-y-7">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Tracked" value={fmtDur(tracked)} note={`${Math.round((tracked / Math.max(1, elapsed)) * 100)}% of the time`} />
         {kind === "day"
           ? <Stat label="Not logged" value={fmtDur(elapsed - tracked)} />
@@ -154,7 +154,7 @@ function Report({ kind, anchor, now }: { kind: PeriodKind; anchor: number; now: 
         <Stat label="Longest event" value={longest ? fmtDur(minutesIn(longest, from, to)) : "–"} note={longest?.title ?? "Sleep not counted"} />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:items-start">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
         <Donut title="By category" slices={slicesOf(current).sort((a, b) => b.minutes - a.minutes)} />
         <Donut title="By event" slices={titleSlices(events, from, to)} />
       </div>

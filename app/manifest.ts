@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "See where your time really goes.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f2f2f7",
-    theme_color: "#f2f2f7",
+    background_color: "#000000",
+    theme_color: "#000000",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }

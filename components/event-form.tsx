@@ -97,7 +97,7 @@ export function EventRow({ event, onEdit }: { event: TimeEvent; onEdit: (e: Time
   return (
     <div className="flex items-center pr-1.5">
       <button type="button" onClick={() => onEdit(event)} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2.5 pr-1 pl-4 text-left active:bg-fill">
-        <CategoryIcon category={category} className="size-10 rounded-xl" />
+        <CategoryIcon category={category} className="size-10" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[17px] font-medium">{event.title}</span>
           <span className="block text-[15px] text-muted tabular-nums">
@@ -292,7 +292,7 @@ export function EventForm({
       {!only && <CategoryPicker value={categoryId} onChange={setCategoryId} auto={!event} />}
 
       {/* Stays in reach while editing, as the categories fill a phone screen. */}
-      <div className={event ? "sticky bottom-0 z-10 -mx-4 flex gap-3 bg-bg px-4 py-3" : "flex gap-3"}>
+      <div className={event ? "sticky bottom-0 z-10 -mx-5 flex gap-3 border-t border-line bg-sheet px-5 py-3" : "flex gap-3"}>
         {event && (
           <Button kind="danger" onClick={remove} disabled={busy}>Delete</Button>
         )}
@@ -309,7 +309,7 @@ export function CategoryPicker({ value, onChange, auto = true, oneRow = false }:
   return (
     <fieldset className="min-w-0">
       <legend className="mb-2 px-1 text-[15px] font-medium text-muted">Category</legend>
-      <div className={oneRow ? "no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:px-0 [&>*]:shrink-0" : "flex flex-wrap gap-2"}>
+      <div className={oneRow ? "no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 py-1 lg:mx-0 lg:flex-wrap lg:px-0 [&>*]:shrink-0" : "flex flex-wrap gap-2"}>
         {auto && (
           <Chip selected={!value} onClick={() => onChange("")}>
             {aiEnabled ? "✦ Auto" : "Auto"}
@@ -332,11 +332,10 @@ export function Chip({ selected = false, color, onClick, children }: { selected?
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-medium shadow-(--shadow) transition-transform active:scale-95"
+      className="pressable inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 text-[15px] font-semibold"
       style={{
-        background: selected ? `color-mix(in oklab, ${hue} 18%, var(--card))` : "var(--card)",
-        outline: selected ? `2px solid ${hue}` : undefined,
-        outlineOffset: -2,
+        background: selected ? `color-mix(in oklab, ${hue} 16%, var(--bg))` : "var(--bg)",
+        borderColor: selected ? hue : "var(--edge)",
       }}
     >
       {color && <Dot color={color} />}

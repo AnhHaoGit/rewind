@@ -55,7 +55,7 @@ export function Donut({ title, slices }: { title: string; slices: Slice[] }) {
         </svg>
         <div className="pointer-events-none absolute inset-9 flex flex-col items-center justify-center text-center">
           <span className="line-clamp-2 text-[13px] leading-tight font-medium text-muted">{shown?.label ?? "Total"}</span>
-          <span className="mt-0.5 font-display text-[28px] leading-tight font-semibold tracking-tight">{fmtDur(shown?.minutes ?? total)}</span>
+          <span className="mt-0.5 font-display text-[28px] leading-tight font-bold">{fmtDur(shown?.minutes ?? total)}</span>
           {shown && <span className="text-[13px] text-muted">{percent(shown.minutes, total)}</span>}
         </div>
       </div>
@@ -151,7 +151,7 @@ export function TrendChart({ columns }: { columns: Column[] }) {
           <span>{columns[at].name}</span>
           <span className="tabular-nums">{fmtDur(totals[at])}</span>
         </p>
-        <ul className="mt-2 grid gap-x-6 gap-y-1.5 text-[15px] sm:grid-cols-2">
+        <ul className="mt-2 grid gap-x-6 gap-y-1.5 text-[15px] lg:grid-cols-2">
           {legend.map((l) => {
             const m = columns[at].parts.find((p) => p.id === l.id)?.minutes ?? 0;
             return (

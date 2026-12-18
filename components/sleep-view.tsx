@@ -19,23 +19,23 @@ function LastNight({ night, target }: { night: Night | null; target: number }) {
   const percent = night ? percentOf(night.asleep, target) : 0;
   return (
     <div className="night rise mb-5 flex items-center gap-5 p-5 sm:gap-8 sm:p-7">
-      <Ring value={percent} color="#fff" track="#ffffff2e" className="size-32 sm:size-40" width={9}>
+      <Ring value={percent} color="var(--c-violet)" className="size-32 sm:size-40" width={9}>
         {night ? (
           <span>
-            <span className="block font-display text-[32px] leading-none font-semibold tracking-tight sm:text-[40px]">{percent}%</span>
-            <span className="text-[13px] text-white/85">of target</span>
+            <span className="block font-display text-[32px] leading-none font-bold sm:text-[40px]">{percent}%</span>
+            <span className="text-[13px] text-muted">of target</span>
           </span>
         ) : (
           <Icon name="moon" className="size-10" />
         )}
       </Ring>
       <div className="min-w-0">
-        <p className="text-[15px] font-medium text-white/85">Last night</p>
+        <p className="text-[15px] font-medium text-muted">Last night</p>
         {night ? (
           <>
-            <p className="font-display text-[34px] leading-tight font-semibold tracking-tight sm:text-[44px]">{fmtDur(night.asleep)}</p>
-            <p className="mt-1 text-[15px] text-white/85 tabular-nums">{fmtTime(night.bed)} – {fmtTime(night.wake)}</p>
-            <p className="text-[15px] text-white/85">
+            <p className="font-display text-[34px] leading-tight font-bold sm:text-[44px]">{fmtDur(night.asleep)}</p>
+            <p className="mt-1 text-[15px] text-muted tabular-nums">{fmtTime(night.bed)} – {fmtTime(night.wake)}</p>
+            <p className="text-[15px] text-muted">
               {night.asleep >= target ? "Target reached ✓" : `${fmtDur(target - night.asleep)} under target`}
             </p>
           </>
@@ -73,7 +73,7 @@ function NightChart({ list, days, target }: { list: NightDay[]; days: number[]; 
       <figcaption className="flex items-end justify-between gap-3">
         <span>
           <span className="block text-[15px] text-muted">{fmtDay(shown.day)}, {fmtTime(shown.night.bed)} – {fmtTime(shown.night.wake)}</span>
-          <span className="font-display text-[28px] leading-tight font-semibold tracking-tight">{fmtDur(shown.night.asleep)}</span>
+          <span className="font-display text-[28px] leading-tight font-bold">{fmtDur(shown.night.asleep)}</span>
         </span>
         <span className="pb-0.5 text-right text-[15px] text-muted">
           <span className="font-display text-[22px] font-semibold text-ink">{percentOf(shown.night.asleep, target)}%</span> of target
@@ -136,7 +136,7 @@ function HoursChart({ list, days, napsOnly = false }: { list: RestDay[]; days: n
     <figure className="card p-4 sm:p-5" aria-label={napsOnly ? "Naps per day" : "Night sleep and naps per day"}>
       <figcaption>
         <span className="block text-[15px] text-muted">{fmtDay(shown.day)}{napsOnly ? "" : ", night + naps"}</span>
-        <span className="font-display text-[28px] leading-tight font-semibold tracking-tight">{fmtDur(total(shown))}</span>
+        <span className="font-display text-[28px] leading-tight font-bold">{fmtDur(total(shown))}</span>
       </figcaption>
       {!napsOnly && (
         <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
@@ -309,7 +309,7 @@ export function SleepView() {
       {data && <LastNight night={list.find((d) => d.day === today)?.night ?? null} target={sleepTarget} />}
       <div className="grid grid-cols-1 gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start">
         <div className="space-y-3">
-          <h2 className="px-1 text-[22px] font-bold tracking-tight">Statistics</h2>
+          <h2 className="px-1 text-[22px] font-bold">Statistics</h2>
           <Segmented label="What to show" options={[["all", "All"], [SLEEP, "Night"], [NAP, "Nap"]] as const} value={view} onChange={setView} />
           <Segmented label="Range" options={[["7", "7 days"], ["30", "30 days"]] as const} value={range} onChange={setRange} />
           {error && !data ? (

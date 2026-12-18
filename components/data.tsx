@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, us
 import useSWR, { useSWRConfig } from "swr";
 import { nowWall } from "@/lib/time";
 import type { Profile, TimeEvent } from "@/lib/types";
+import { Icon } from "./ui";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -95,15 +96,22 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         role="status"
-        className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.75rem)] z-50 flex justify-center px-4"
+        className="pointer-events-none fixed inset-x-0 top-[max(env(safe-area-inset-top),16px)] z-50 flex justify-center px-5"
       >
         {toast && (
           <p
-            className={`max-w-md rounded-2xl px-4 py-2.5 text-center text-[15px] font-medium shadow-lg ${
-              toast.error ? "bg-[#b3000f] text-white" : "bg-[#2c2c2e] text-white dark:bg-[#48484a]"
-            }`}
+            key={toast.message}
+            className="flex w-full max-w-md animate-[toast-in_0.45s_var(--ease-spring)_backwards] items-center gap-3 rounded-3xl border-2 border-edge bg-bg px-4 py-3"
           >
-            {toast.message}
+            <span
+              aria-hidden
+              className={`grid size-9 shrink-0 place-items-center rounded-full border ${
+                toast.error ? "border-danger bg-danger/10 text-danger" : "border-good bg-good/10 text-good"
+              }`}
+            >
+              <Icon name={toast.error ? "close" : "check"} className="size-4" />
+            </span>
+            <span className={`text-base font-semibold ${toast.error ? "text-danger" : "text-good"}`}>{toast.message}</span>
           </p>
         )}
       </div>

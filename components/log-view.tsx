@@ -25,7 +25,7 @@ function Summary({ now }: { now: number }) {
       <DayDial events={data ?? []} categories={categories} now={now} className="size-32 shrink-0 sm:size-40" />
       <div className="min-w-0">
         <p className="text-[15px] font-medium text-muted">Tracked today</p>
-        <p className="font-display text-[34px] leading-tight font-semibold tracking-tight sm:text-[44px]">{data ? fmtDur(tracked) : "–"}</p>
+        <p className="font-display text-[34px] leading-tight font-bold sm:text-[44px]">{data ? fmtDur(tracked) : "–"}</p>
         <p className="mt-1 text-[15px] text-muted">{data && (open ? `${fmtDur(open)} not logged` : "Everything logged ✓")}</p>
       </div>
     </div>
@@ -111,7 +111,7 @@ export function LogView() {
             <Segmented label="How to log" options={[["past", "Add event"], ["timer", "Start timer"]] as const} value={mode} onChange={setMode} />
           )}
           {!!recent.data?.length && (
-            <div role="group" aria-label="Frequent events" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:px-0 [&>*]:shrink-0">
+            <div role="group" aria-label="Frequent events" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 py-1 lg:mx-0 lg:flex-wrap lg:px-0 [&>*]:shrink-0">
               {recent.data.map((r) => (
                 <Chip key={r.title} color={categoryOf(categories, r.categoryId).color} onClick={() => fill({ ...draft.values, ...r })}>
                   {r.title}

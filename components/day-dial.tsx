@@ -48,7 +48,7 @@ export function DayDial({ events, categories, now, className }: { events: TimeEv
           <text key={h} x={tx} y={ty} fill="var(--muted)" fontSize="8" fontWeight="600" textAnchor="middle" dominantBaseline="central" className="font-display">{h}</text>
         );
       })}
-      <circle cx={x} cy={y} r="3.6" fill="#fff" stroke="var(--accent-fill)" strokeWidth="2" />
+      <circle cx={x} cy={y} r="3.6" fill="var(--ink)" stroke="var(--accent-fill)" strokeWidth="2" />
     </svg>
   );
 }

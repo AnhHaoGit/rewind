@@ -60,7 +60,7 @@ function Elapsed({ since }: { since: number }) {
   const s = Math.max(0, useSyncExternalStore(everySecond, second, second) - Math.floor(since / 1000));
   const pad = (n: number) => String(n).padStart(2, "0");
   return (
-    <p className="font-display text-[60px] leading-none font-semibold tracking-tight tabular-nums">
+    <p className="font-display text-[60px] leading-none font-bold tabular-nums">
       {s >= 3600 && `${Math.floor(s / 3600)}:`}
       {pad(Math.floor(s / 60) % 60)}:{pad(s % 60)}
     </p>

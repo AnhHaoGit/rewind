@@ -17,9 +17,17 @@ const TABS = [
 export function Logo({ className = "size-9" }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden>
-      <rect width="64" height="64" rx="15" fill="#0071e3" />
-      <path d="M19 24.5A16 16 0 1 1 16 34" fill="none" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" />
-      <path d="M18 15v10.5h10.5M32 24v9l6 4" fill="none" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+      <defs>
+        <linearGradient id="rewind-logo" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffb340" />
+          <stop offset=".55" stopColor="#ff9100" />
+          <stop offset="1" stopColor="#ff5050" />
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="14" fill="#000" />
+      <path d="M30.5 13.05A19 19 0 1 0 49.22 23.97" fill="none" stroke="url(#rewind-logo)" strokeWidth="5.5" strokeLinecap="round" />
+      <path d="M22.5 13 32.5 5.8v14.4Z" fill="#ffa21f" stroke="#ffa21f" strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M23.5 32 31.5 26.3v11.4ZM32 32 40 26.3v11.4Z" fill="#fff" stroke="#fff" strokeWidth="2.6" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -29,9 +37,9 @@ function SignIn() {
   const denied = typeof window !== "undefined" && new URLSearchParams(location.search).has("error");
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center px-6 py-12 text-center">
-      <Logo className="rise size-24 drop-shadow-[0_18px_30px_#0071e355]" />
-      <h1 className="mt-6 text-[48px] leading-tight font-bold tracking-tight">Rewind</h1>
-      <p className="mt-2 max-w-xs text-[19px] text-muted">See where your time really goes.</p>
+      <Logo className="animate-[pop_0.38s_var(--ease-spring)_backwards] size-28 rounded-[30px] border-2 border-edge" />
+      <h1 className="rise mt-6 text-[44px] leading-tight font-bold">Rewind</h1>
+      <p className="rise mt-2 max-w-xs text-[19px] text-muted">See where your time really goes.</p>
       {denied && (
         <p role="alert" className="mt-6 max-w-xs text-[15px] text-danger">
           Sign-in didn&apos;t work. Please try again with an account that has access.
@@ -51,39 +59,41 @@ function SignIn() {
   );
 }
 
+/** Floating pill like Peak's tab bar: icons only, a white circle slides to the open tab. */
 function Nav() {
   const path = usePathname();
   const at = TABS.findIndex(([href]) => href === path);
   return (
     <nav
       aria-label="Main"
-      className="glass fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)*0.6+0.75rem)] z-30 mx-auto max-w-md rounded-full p-1.5 md:inset-y-4 md:right-auto md:left-4 md:mx-0 md:w-56 md:rounded-[1.75rem] md:p-4"
+      className="rise fixed inset-x-0 z-30 mx-auto max-w-md px-5"
+      style={{ bottom: "max(env(safe-area-inset-bottom), 20px)" }}
     >
-      <div className="mb-6 hidden items-center gap-3 px-2 pt-2 md:flex">
-        <Logo />
-        <span className="text-xl font-bold tracking-tight">Rewind</span>
-      </div>
-      <ul className="relative flex md:flex-col md:gap-1">
-        {at >= 0 && (
-          <li
-            aria-hidden
-            className="absolute inset-y-0 left-0 w-1/4 rounded-full bg-fill transition-transform duration-300 ease-[cubic-bezier(0.3,1.2,0.4,1)] md:hidden"
-            style={{ transform: `translateX(${at * 100}%)` }}
-          />
-        )}
+      <ul className="glass relative grid h-16 grid-cols-4 items-center rounded-[40px]">
+        <li
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-0 flex w-1/4 items-center justify-center transition-[translate,opacity] duration-500 ease-(--ease-spring)"
+          style={{ translate: `${Math.max(at, 0) * 100}% 0`, opacity: at < 0 ? 0 : 1 }}
+        >
+          <span className="size-12 rounded-full bg-thumb" />
+        </li>
         {TABS.map(([href, label, icon]) => {
           const active = path === href;
           return (
-            <li key={href} className="relative flex-1">
+            <li key={href} className="relative h-full">
               <Link
                 href={href}
+                aria-label={label}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-[50px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium md:min-h-11 md:flex-row md:justify-start md:gap-3 md:rounded-2xl md:px-3 md:text-[15px] ${
-                  active ? "text-accent md:bg-fill" : "text-muted"
-                }`}
+                className="group flex h-full items-center justify-center"
               >
-                <Icon name={icon} className="size-[26px] md:size-[22px]" />
-                {label}
+                <span
+                  className={`flex size-12 items-center justify-center transition-[color,scale] delay-75 duration-300 ease-(--ease-spring) group-active:scale-85 ${
+                    active ? "text-on-thumb" : "text-ink"
+                  }`}
+                >
+                  <Icon name={icon} className="size-[26px]" />
+                </span>
               </Link>
             </li>
           );
@@ -93,7 +103,8 @@ function Nav() {
   );
 }
 
-const CONTENT = "mx-auto max-w-5xl px-4 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-[calc(env(safe-area-inset-bottom)+7rem)] md:px-8 md:pt-10 md:pb-12";
+/** One column like Peak on phones; wider screens keep two columns where a page has them. */
+const CONTENT = "mx-auto max-w-md px-5 pt-[max(env(safe-area-inset-top),16px)] pb-[calc(max(env(safe-area-inset-bottom),20px)+7rem)] lg:max-w-5xl lg:px-8 lg:pt-10";
 
 export function Shell({ children }: { children: ReactNode }) {
   const { data, error, mutate } = useMe();
@@ -101,7 +112,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <ToastProvider>
       <Nav />
-      <main className="md:pl-60">
+      <main>
         <div className={CONTENT}>
           {data ? (
             <ProfileProvider value={data}>{children}</ProfileProvider>

@@ -4,22 +4,23 @@
 
 :root {
   color-scheme: light;
-  --bg: #f2f2f7;
+  --bg: #ffffff;
   --card: #ffffff;
-  --glass: #ffffffb8;
-  --edge: #ffffff;
-  --shadow: 0 1px 2px #1c1c1e0a, 0 10px 30px -12px #2a2a5a24;
-  --glow-a: #c9dcff;
-  --glow-b: #e6d8ff;
-  --fill: #7878801f;
-  --thumb: #ffffff;
-  --ink: #1c1c1e;
-  --muted: #66666b;
-  --line: #3c3c4326;
-  --accent: #0068d6;
-  --accent-fill: #0071e3;
-  --danger: #d70015;
-  --good: #1a7f37;
+  --sheet: #ffffff;
+  --glass: #ffffffe6;
+  --edge: #ebebeb;
+  --fill: #f2f2f2;
+  --thumb: #000000;
+  --on-thumb: #ffffff;
+  --ink: #000000;
+  --muted: #6b6b6b;
+  --line: #ebebeb;
+  --accent: #c45a00;
+  --accent-fill: #ff9100;
+  --on-accent: #000000;
+  --danger: #d92c2c;
+  --danger-fill: #ff5050;
+  --good: #19818a;
   --c-blue: #257de0;
   --c-orange: #f47230;
   --c-aqua: #00b894;
@@ -53,21 +54,22 @@
 [data-theme="dark"] {
   color-scheme: dark;
   --bg: #000000;
-  --card: #1c1c1e;
-  --glass: #2c2c2eb3;
-  --edge: #ffffff14;
-  --shadow: 0 10px 30px -12px #000;
-  --glow-a: #10244d;
-  --glow-b: #2a1a4d;
-  --fill: #7878803d;
-  --thumb: #636366;
-  --ink: #f5f5f7;
-  --muted: #a1a1a6;
-  --line: #54545899;
-  --accent: #409cff;
-  --accent-fill: #0a6fdc;
-  --danger: #ff6961;
-  --good: #4cd964;
+  --card: #000000;
+  --sheet: #0b0b0b;
+  --glass: #181818e6;
+  --edge: #181818;
+  --fill: #181818;
+  --thumb: #ffffff;
+  --on-thumb: #000000;
+  --ink: #ffffff;
+  --muted: #858585;
+  --line: #1f1f1f;
+  --accent: #ff9100;
+  --accent-fill: #ff9100;
+  --on-accent: #000000;
+  --danger: #ff5050;
+  --danger-fill: #ff5050;
+  --good: #58c5cc;
   --c-blue: #338ced;
   --c-orange: #e76624;
   --c-aqua: #00a888;
@@ -100,18 +102,25 @@
 @theme inline {
   --color-bg: var(--bg);
   --color-card: var(--card);
+  --color-sheet: var(--sheet);
   --color-edge: var(--edge);
-  --font-display: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --color-fill: var(--fill);
   --color-thumb: var(--thumb);
+  --color-on-thumb: var(--on-thumb);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-fill: var(--accent-fill);
+  --color-on-accent: var(--on-accent);
   --color-danger: var(--danger);
+  --color-danger-fill: var(--danger-fill);
   --color-good: var(--good);
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", "Segoe UI", Roboto, sans-serif;
+  /* SF Pro Rounded on Apple devices, Nunito elsewhere, like Peak. */
+  --font-sans: ui-rounded, "SF Pro Rounded", var(--font-nunito), system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
 }
 
 @layer base {
@@ -124,19 +133,6 @@
     color: var(--ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-  }
-  /* Soft light behind the top of every page. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0 0 auto;
-    height: 26rem;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(60% 90% at 12% 0%, var(--glow-a), transparent 70%),
-      radial-gradient(55% 80% at 92% 0%, var(--glow-b), transparent 70%);
-    mask-image: linear-gradient(#000, transparent);
   }
   button, summary, select, [role="button"] {
     cursor: pointer;
@@ -158,38 +154,40 @@
 
 @utility card {
   background: var(--card);
+  border: 2px solid var(--edge);
   border-radius: 1.5rem;
-  box-shadow: inset 0 0 0 1px var(--edge), var(--shadow);
 }
 
 @utility glass {
   background: var(--glass);
-  box-shadow: inset 0 0 0 1px var(--edge), 0 12px 36px -10px #0000004d;
-  backdrop-filter: blur(24px) saturate(1.8);
+  border: 1px solid var(--accent-fill);
+  backdrop-filter: blur(24px);
 }
 
+/* Category badge: the colour as a ring around a faint wash, like Peak's status icons. */
 @utility tint {
-  background: linear-gradient(160deg, color-mix(in oklab, var(--tint), white 18%), var(--tint));
+  color: var(--tint);
+  border: 1.5px solid var(--tint);
+  background: color-mix(in oklab, var(--tint) 14%, transparent);
 }
 
-/* Night sky behind the sleep summary; white text in both themes. */
+/* Sleep summary: a flat card with the night colour as its outline. */
 @utility night {
-  border-radius: 1.75rem;
-  color: #fff;
-  background:
-    radial-gradient(1.5px 1.5px at 12% 22%, #fff, transparent),
-    radial-gradient(1px 1px at 28% 12%, #fffc, transparent),
-    radial-gradient(1.5px 1.5px at 47% 30%, #fff9, transparent),
-    radial-gradient(1px 1px at 63% 14%, #fff, transparent),
-    radial-gradient(2px 2px at 81% 24%, #fffc, transparent),
-    radial-gradient(1px 1px at 92% 52%, #fffc, transparent),
-    radial-gradient(1px 1px at 7% 68%, #fff9, transparent),
-    linear-gradient(165deg, #12103d, #35228a 60%, #6a3fb5);
-  box-shadow: 0 18px 40px -18px #35228a;
+  border-radius: 1.5rem;
+  border: 2px solid color-mix(in oklab, var(--c-violet) 55%, var(--edge));
+  background: color-mix(in oklab, var(--c-violet) 10%, var(--card));
 }
 
 @utility rise {
-  animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation: rise 0.42s var(--ease-ios) backwards;
+}
+/* Press feedback like UIKit buttons. */
+@utility pressable {
+  transition: transform 0.18s var(--ease-ios), opacity 0.18s var(--ease-ios);
+  &:active {
+    transform: scale(0.96);
+    opacity: 0.85;
+  }
 }
 @utility draw {
   animation: draw 1s cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
@@ -198,6 +196,18 @@
   from {
     opacity: 0;
     transform: translateY(12px);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.96);
   }
 }
 @keyframes draw {
@@ -216,30 +226,39 @@
 dialog.sheet {
   margin: auto auto 0;
   width: 100%;
-  max-width: 100%;
-  max-height: 92dvh;
-  border-radius: 1.5rem 1.5rem 0 0;
-  background: var(--bg);
+  max-width: 28rem;
+  max-height: 90dvh;
+  border-radius: 28px 28px 0 0;
+  border: 1px solid var(--edge);
+  border-bottom: 0;
+  background: var(--sheet);
   color: var(--ink);
   padding-bottom: env(safe-area-inset-bottom);
 }
 dialog.sheet::backdrop {
-  background: #0006;
+  background: #0009;
 }
 dialog.sheet[open] {
-  animation: sheet-up 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
+  animation: sheet-up 0.42s var(--ease-ios);
 }
 @media (min-width: 640px) {
   dialog.sheet {
     margin: auto;
-    max-width: 30rem;
-    border-radius: 1.5rem;
+    border-radius: 28px;
+    border-bottom: 1px solid var(--edge);
   }
 }
 @keyframes sheet-up {
   from {
-    transform: translateY(40%);
-    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+@media (min-width: 640px) {
+  @keyframes sheet-up {
+    from {
+      transform: translateY(14px);
+      opacity: 0;
+    }
   }
 }
 

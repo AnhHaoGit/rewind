@@ -43,7 +43,7 @@ export function Calendar({ value, now, max, onChange }: { value: number; now: nu
               disabled={max !== undefined && d > max}
               onClick={() => onChange(d)}
               className={`grid size-11 place-items-center rounded-full text-[17px] tabular-nums transition-colors ${
-                selected ? "bg-accent-fill font-semibold text-white" : today ? "font-semibold text-accent" : "hover:bg-fill"
+                selected ? "bg-accent-fill font-bold text-on-accent" : today ? "font-semibold text-accent" : "hover:bg-fill"
               }`}
             >
               {fmtDayNumber(d)}

@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 export type Theme = "light" | "dark" | "system";
 
 /** Runs while the HTML is parsed, so the page never flashes the wrong theme. */
-const SCRIPT = `(function(){var q=matchMedia("(prefers-color-scheme: dark)");window.__theme=function(){var t=null;try{t=localStorage.getItem("theme")}catch(e){}var d=t==="dark"||(t!=="light"&&q.matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#000000":"#f2f2f7"})};window.__theme();q.addEventListener("change",window.__theme)})()`;
+const SCRIPT = `(function(){var q=matchMedia("(prefers-color-scheme: dark)");window.__theme=function(){var t=null;try{t=localStorage.getItem("theme")}catch(e){}var d=t==="dark"||(t!=="light"&&q.matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#000000":"#ffffff"})};window.__theme();q.addEventListener("change",window.__theme)})()`;
 
 export function ThemeScript() {
   return (
