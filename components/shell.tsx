@@ -18,16 +18,18 @@ export function Logo({ className = "size-9" }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden>
       <defs>
-        <linearGradient id="rewind-logo" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffb340" />
-          <stop offset=".55" stopColor="#ff9100" />
-          <stop offset="1" stopColor="#ff5050" />
+        <linearGradient id="rewind-logo" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stopColor="#ff5050" />
+          <stop offset=".5" stopColor="#ff9100" />
+          <stop offset="1" stopColor="#ffb340" />
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="14" fill="#000" />
-      <path d="M30.5 13.05A19 19 0 1 0 49.22 23.97" fill="none" stroke="url(#rewind-logo)" strokeWidth="5.5" strokeLinecap="round" />
-      <path d="M22.5 13 32.5 5.8v14.4Z" fill="#ffa21f" stroke="#ffa21f" strokeWidth="2.6" strokeLinejoin="round" />
-      <path d="M23.5 32 31.5 26.3v11.4ZM32 32 40 26.3v11.4Z" fill="#fff" stroke="#fff" strokeWidth="2.6" strokeLinejoin="round" />
+      <g transform="translate(0 2.5)">
+        <path d="M16.41 23A18 18 0 1 0 32 14" fill="none" stroke="url(#rewind-logo)" strokeWidth="5.5" strokeLinecap="round" />
+        <path d="M23 14 33 7.5v13Z" fill="#ffb340" stroke="#ffb340" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M22.5 32 30.5 26.5v11ZM31 32 39 26.5v11Z" fill="#fff" stroke="#fff" strokeWidth="2" strokeLinejoin="round" />
+      </g>
     </svg>
   );
 }
