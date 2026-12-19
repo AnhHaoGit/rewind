@@ -196,10 +196,16 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
       }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="px-5 pt-3 pb-4">
-        <div className="mb-3 flex min-h-11 items-center justify-between gap-3">
+      <div className="px-5 pt-2 pb-4">
+        <div aria-hidden className="mx-auto mb-2 h-[5px] w-9 rounded-full bg-edge" />
+        <div className="mb-4 flex min-h-11 items-center justify-between gap-3">
           <h2 className="text-xl font-bold">{title}</h2>
-          <button type="button" onClick={onClose} className="pressable min-h-11 px-1 text-base font-semibold text-accent">
+          <button
+            type="button"
+            onClick={onClose}
+            className="pressable inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border-2 border-accent-fill/50 bg-accent-fill/10 pr-3.5 pl-2.5 text-[15px] font-bold text-accent"
+          >
+            <Icon name="close" className="size-4" />
             Close
           </button>
         </div>

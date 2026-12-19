@@ -69,3 +69,12 @@ test("older accounts get the new categories once, without doubling their own", (
 test("the colour picker offers every colour once", () => {
   assert.deepEqual([...PICKER_COLORS].sort(), [...COLORS].sort());
 });
+
+test("23:00-01:00 logged the next morning counts one hour on each day", () => {
+  const r = resolveAuto(t("2026-12-19T09:00"), 23 * 60, 60, false);
+  assert.deepEqual(r, { start: t("2026-12-18T23:00"), end: t("2026-12-19T01:00") });
+  const list = [{ ...ev("2026-12-18T23:00", "2026-12-19T01:00", "code"), ...r }];
+  const known = new Set(["code"]);
+  assert.equal(byCategory(list, t("2026-12-18T00:00"), t("2026-12-19T00:00"), known).get("code"), 60);
+  assert.equal(byCategory(list, t("2026-12-19T00:00"), t("2026-12-20T00:00"), known).get("code"), 60);
+});
